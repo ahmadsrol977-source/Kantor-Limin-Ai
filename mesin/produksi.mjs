@@ -188,9 +188,21 @@ async function naskah() {
     const skema = { stickman: skemaStick, elegan: skemaEleg, episodes: skemaEp }[SKILL];
     const arahan = `${awal ? "Kalimat pertama adalah HOOK kuat (maksimal 12 kata)." : "Lanjutkan mulus dari bagian sebelumnya tanpa mengulang pembuka."} ${akhir ? "Akhiri dengan kesimpulan dan ajakan berpikir." : "Jangan menyimpulkan dulu."}`;
     const kerja = SKILL === "episodes"
-      ? `Tulis bagian ${b + 1} dari ${nBag} serial animasi "Amin, Unyil & Anwar" berjudul "${out.judul || t.judul}". Tema: ${t.topik}. Pesan inti diambil dari poin berikut (tanpa menggurui):\n${fakta}\nKerangka bagian ini: ${kerangka[b].judul} - ${kerangka[b].isi}.\nPanjang: buat naskah selengkap dan sepanjang yang diperlukan untuk menyampaikan semua poin secara utuh. Jangan memaksakan batas jumlah kata.
-      : `Tulis naskah bagian ${b + 1} dari ${nBag} video ${SKILL} bertopik "${t.judul}". Hanya pakai fakta berikut:\n${fakta}\nKerangka bagian ini: ${kerangka[b].judul} - ${kerangka[b].isi}.\nPanjang bagian: buat naskah selengkap dan sepanjang yang diperlukan untuk menyampaikan semua poin secara utuh. Jangan memaksakan batas jumlah kata. Gunakan adegan sebanyak yang diperlukan.
-    let hasilBag = null, catatan = "";
+      ? "Tulis bagian " + (b + 1) + " dari " + nBag +
+        ' serial animasi "Amin, Unyil & Anwar" berjudul "' + (out.judul || t.judul) +
+        '". Tema: ' + t.topik +
+        ". Pesan inti diambil dari poin berikut (tanpa menggurui):\n" +
+        fakta + "\nKerangka bagian ini: " + kerangka[b].judul + " - " +
+        kerangka[b].isi +
+        ".\nPanjang: buat naskah selengkap dan sepanjang yang diperlukan untuk menyampaikan semua poin secara utuh. Jangan memaksakan batas jumlah kata."
+      : "Tulis naskah bagian " + (b + 1) + " dari " + nBag +
+        " video " + SKILL + ' bertopik "' + t.judul +
+        '". Hanya pakai fakta berikut:\n' + fakta +
+        "\nKerangka bagian ini: " + kerangka[b].judul + " - " +
+        kerangka[b].isi +
+        ".\nPanjang bagian: buat naskah selengkap dan sepanjang yang diperlukan untuk menyampaikan semua poin secara utuh. Jangan memaksakan batas jumlah kata. Gunakan adegan sebanyak yang diperlukan.";
+
+    let hasilBag = null, catatan = "";    
     for (let p = 1; p <= 3; p++) {
       const j = await json(`${kerja}\n${arahan}\n${ringkasan ? `Ringkasan bagian sebelumnya: ${ringkasan}\n` : ""}${aturanBahasa}\n${skema}${catatan}`);
       const isi = SKILL === "episodes" ? (j.cues || []).map(sanCue).filter((c) => c.text) : (j.adegan || []).map((a, i) => (SKILL === "stickman" ? sanStick(a) : sanEleg(a, i))).filter((a) => a.kalimat.length);
