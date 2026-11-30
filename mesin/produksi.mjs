@@ -45,6 +45,7 @@ async naskah(){
   const t=baca(H+"/topik.json");
   const n=await json(`Tulis naskah video vertikal 35-45 detik berbahasa Indonesia tentang "${t.topik}", hanya berdasarkan fakta ini: ${JSON.stringify(t.fakta)}. Kalimat pertama adalah hook kuat. Kalimat pendek, enak diucapkan, tanpa emoji dan tanda kurung. Tepat 8 adegan. Balas JSON: {"judul":"maks 60 huruf","judul2":"alternatif","deskripsi":"2-3 kalimat","hashtag":["#..."],"adegan":[{"narasi":"...","visual":"satu kalimat deskripsi gambar, bahasa Inggris"}]}`);
   if(!n.adegan?.length)throw new Error("Naskah kosong");
+  if(!String(n.judul||"").trim())throw new Error("Judul naskah kosong");
   tulis(H+"/naskah.json",n);ringkas(`## ${n.judul}\n\n`+n.adegan.map((a,i)=>`${i+1}. ${a.narasi}`).join("\n"));
 },
 async suara(){
@@ -77,14 +78,20 @@ render(){
 },
 paket(){
   const n=baca(H+"/naskah.json"),a1=`${process.cwd()}/${H}/adegan/a1.png`;
-  foto(halaman(n.judul,0,1,existsSync(a1)?a1:"",true),H+"/paket/thumbnail.png");
-  tulis(H+"/paket/judul.txt",`${n.judul}\n${n.judul2}\n`);
-  tulis(H+"/paket/deskripsi.txt",`${n.deskripsi}\n\n${(n.hashtag||[]).join(" ")}\n`);
+  const j1=String(n.judul||"").trim(),j2=String(n.judul2||"").trim();
+  foto(halaman(j1||"Judul Video",0,1,existsSync(a1)?a1:"",true),H+"/paket/thumbnail.png");
+  tulis(H+"/paket/judul.txt",[j1,j2].filter(Boolean).join("\n")+"\n");
+  tulis(H+"/paket/deskripsi.txt",`${String(n.deskripsi||"").trim()}\n\n${(n.hashtag||[]).join(" ")}\n`);
   tulis(H+"/paket/naskah.json",n);
 },
 cek(){
-  const v=H+"/paket/video_9x16.mp4",ok=f=>existsSync(f)&&statSync(f).size>1000;
-  const hilang=[v,H+"/paket/thumbnail.png",H+"/paket/judul.txt"].filter(f=>!ok(f));
+  const v=H+"/paket/video_9x16.mp4",thumb=H+"/paket/thumbnail.png",judul=H+"/paket/judul.txt";
+  const okMedia=f=>existsSync(f)&&statSync(f).size>1000;
+  const okTeks=f=>existsSync(f)&&readFileSync(f,"utf8").trim().length>0;
+  const hilang=[];
+  if(!okMedia(v))hilang.push(v);
+  if(!okMedia(thumb))hilang.push(thumb);
+  if(!okTeks(judul))hilang.push(judul);
   if(hilang.length)throw new Error("File belum lengkap: "+hilang.join(", "));
   const dur=+execFileSync("ffprobe",["-v","error","-show_entries","format=duration","-of","csv=p=0",v]).toString();
   if(dur<15||dur>90)throw new Error("Durasi tidak wajar: "+dur);
