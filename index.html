@@ -95,7 +95,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #ffc857;outline-off
    <div class="eb">Kantor AI pembuat video</div>
    <h1>Ini kantornya. Silakan masuk.</h1>
    <p>Enam karyawan AI membuat video setiap hari: Shorts &amp; Reels 9:16, YouTube 16:9, atau feed 1:1. Ketuk ruangan mana saja untuk melihat apa yang mereka kerjakan.</p>
-   <div class="stats"><div><b>6</b><span>karyawan AI</span></div><div><b>7</b><span>tahap produksi</span></div><div><b>3</b><span>format video</span></div></div>
+   <div class="stats"><div><b>6</b><span>karyawan AI</span></div><div><b>7</b><span>tahap produksi</span></div><div><b>3</b><span>skill edit</span></div></div>
    <button class="go" data-act="tour">Mulai tur</button><button class="go ghost" data-act="demo">Ikuti kerja tim</button>
   </div></div>
  </div>
@@ -111,13 +111,13 @@ function box(x,y,z,w,d,h,c,ex=""){return `<g ${ex}><polygon points="${P(x,y,z+h)
 const mk=(a,s)=>`<polygon points="${a.map(v=>P(...v)).join(" ")}" ${s}/>`;
 function plaza(){const x=-2,y=-2,w=21,d=15,z=-.3,h=.3;return mk([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],'style="fill:var(--plaza)"')+mk([[x,y+d,z+h],[x+w,y+d,z+h],[x+w,y+d,z],[x,y+d,z]],'style="fill:var(--p2)"')+mk([[x+w,y,z+h],[x+w,y+d,z+h],[x+w,y+d,z],[x+w,y,z]],'style="fill:var(--p3)"')}
 const S=[
-{tab:"Lobi",c:"#ffc857",tag:"Lobi",h:"Selamat datang di ANK STUDIO.",t:"Enam karyawan AI bekerja bergantian, dari mencari topik sampai paket unggah. Produksi berjalan langsung di layar. Ketuk ruangan, atau tekan Ikuti kerja tim agar kamera mengikuti mereka.",team:1},
-{tab:"Riset",c:"#ff6b57",who:"Jacinda",role:"Riset topik & sumber",tag:"Perpustakaan · Jacinda",h:"Topik yang belum pernah dibuat.",t:"Jacinda memilih kategori yang paling lama tidak dibuat, lalu mencari fakta yang membuat orang berhenti menggulir.",p:[["Sumber dicatat","Setiap fakta punya tautan sumber."],["Tidak mengulang","Riwayat topik disimpan."]],m:"kategori: Laut · 9 hari lalu → dipilih",rx:0,ry:0,lb:"Perpustakaan"},
-{tab:"Gaya",c:"#8b6bff",who:"Nanda",role:"Gaya & gambar uji",tag:"Studio Gambar · Nanda",h:"Gaya yang cocok untuk topiknya.",t:"Nanda memilih gaya visual dari daftar resep, lalu membuat satu gambar uji sebelum apa pun dianimasikan.",p:[["Gambar uji dulu","Salah gaya ketahuan sebelum render mahal."],["Karakter terkunci","Palet dan tokoh sama di setiap adegan."]],m:"gaya: isometrik dibongkar",rx:6,ry:0,lb:"Studio Gambar"},
-{tab:"Rekaman",c:"#2dd4bf",who:"Agungg",role:"Naskah & suara",tag:"Ruang Rekaman · Agungg",h:"Hook di tiga detik pertama.",t:"Agungg menulis naskah 30–60 detik, lalu merekam narasi dengan suara channel. Lampu ON AIR menyala selama merekam.",p:[["Subtitle per kata","Teks muncul tepat saat kata diucapkan."],["Suara Gemini","Narasi lewat Google AI Studio, tanpa ElevenLabs."]],m:"naskah.md · ±40 detik",rx:12,ry:0,lb:"Ruang Rekaman"},
-{tab:"Render",c:"#4c8dff",who:"Rohmat",role:"Animasi & render",tag:"Ruang Render · Rohmat",h:"Gambar jadi gerak.",t:"Rohmat menganimasikan tiap adegan, menggabungkan video dengan suara, lalu merender ke 9:16, 16:9, atau 1:1.",p:[["Tiga format","Shorts, YouTube, dan feed."],["Render lokal","Berjalan di komputer sendiri."]],m:"render → video_9x16.mp4",rx:12,ry:6,lb:"Ruang Render"},
-{tab:"Paket",c:"#ff7ab8",who:"Haykal",role:"Thumbnail & paket unggah",tag:"Ruang Paket · Haykal",h:"Siap unggah.",t:"Haykal membuat thumbnail, judul, deskripsi, dan hashtag, lalu menaruh semuanya dalam satu folder.",p:[["Judul & deskripsi","Dua pilihan judul untuk dibandingkan."],["Satu folder","Video dan teks unggah berdampingan."]],m:"paket/ → thumbnail.png, judul.txt",rx:6,ry:6,lb:"Ruang Paket"},
-{tab:"Produser",c:"#ffc857",who:"Sena",role:"Produser & cek mutu",tag:"Ruang Produser · Sena",h:"Lepas sepenuhnya, atau pegang kemudi.",t:"Mode Otomatis menjalankan semuanya sampai selesai. Mode Manual berhenti di tiga titik untuk persetujuan Anda.",p:[["Otomatis","Pilih jumlah video, tekan Mulai."],["Manual","Setujui gambar uji, naskah, dan pratinjau."]],m:"cek mutu: lulus ✓",rx:0,ry:6,lb:"Ruang Produser"}
+{tab:"Lobi",c:"#ffc857",tag:"Lobi",h:"Selamat datang di ANK STUDIO.",t:"Enam karyawan AI bekerja bergantian, dari mencari topik sampai paket unggah dengan skill edit Elegan, Episodes, atau Stickman. Ketuk ruangan, atau tekan Ikuti kerja tim.",team:1},
+{tab:"Riset",c:"#ff6b57",who:"Jacinda",role:"Riset topik & sumber",tag:"Perpustakaan · Jacinda",h:"Topik yang belum pernah dibuat.",t:"Jacinda memilih kategori yang belum pernah dibuat atau memakai topik pilihanmu, lalu menyusun fakta inti untuk naskah.",p:[["Tanpa mengulang","Riwayat topik disimpan di mesin/riwayat.json."],["Fakta terarah","Menjadi dasar naskah 8 adegan."]],m:"riset → hasil/topik.json",rx:0,ry:0,lb:"Perpustakaan"},
+{tab:"Gaya",c:"#8b6bff",who:"Nanda",role:"Skill edit & gambar adegan",tag:"Studio Gambar · Nanda",h:"Pilih skill editing: Stickman, Episodes, atau Elegan.",t:"Nanda mengatur nuansa visual dan latar adegan sesuai skill edit yang dipilih sebelum dirender menjadi video.",p:[["Stickman","Latar berganti warna dengan aksen tegas & ikon ekspresif."],["Episodes","Nuansa seri ber episode dengan penanda adegan."],["Elegan","Gradasi bersih zamrud & emas dengan gerak kamera halus."]],m:"skill: stickman · gambar: tidak/ya",rx:6,ry:0,lb:"Studio Gambar"},
+{tab:"Rekaman",c:"#2dd4bf",who:"Agungg",role:"Naskah & suara",tag:"Ruang Rekaman · Agungg",h:"Hook di tiga detik pertama.",t:"Agungg menulis naskah 8 adegan lalu merekam narasi suara Gemini TTS dan menghitung durasi audio.",p:[["8 adegan terstruktur","Setiap adegan punya narasi dan deskripsi visual."],["Suara Gemini","Narasi lewat Gemini TTS ke suara.wav."]],m:"naskah.json · suara.wav",rx:12,ry:0,lb:"Ruang Rekaman"},
+{tab:"Render",c:"#4c8dff",who:"Rohmat",role:"Animasi & render",tag:"Ruang Render · Rohmat",h:"Gambar jadi gerak.",t:"Rohmat menganimasikan tiap adegan dengan zoompan sesuai skill edit lalu menggabungkannya dengan narasi.",p:[["Render 9:16","Menghasilkan video_9x16.mp4 siap cek mutu."],["Zoompan adaptif","Kecepatan gerak menyesuaikan skill edit aktif."]],m:"render → hasil/paket/video_9x16.mp4",rx:12,ry:6,lb:"Ruang Render"},
+{tab:"Paket",c:"#ff7ab8",who:"Haykal",role:"Thumbnail & paket unggah",tag:"Ruang Paket · Haykal",h:"Siap unggah.",t:"Haykal membuat thumbnail, judul, deskripsi, hashtag, dan menyalin naskah ke folder paket.",p:[["Judul & deskripsi","Menyimpan judul.txt dan deskripsi.txt."],["Satu folder","Semua aset unggah dikumpulkan di hasil/paket."]],m:"paket/ → thumbnail.png, judul.txt",rx:6,ry:6,lb:"Ruang Paket"},
+{tab:"Produser",c:"#ffc857",who:"Sena",role:"Produser & cek mutu",tag:"Ruang Produser · Sena",h:"Cek kelengkapan & durasi otomatis.",t:"Sena memastikan file paket lengkap, durasi video wajar, lalu menyimpan topik ke riwayat.",p:[["Cek mutu otomatis","Memeriksa video, thumbnail, judul, dan durasi."],["Simpan riwayat","Menambahkan topik yang lulus ke riwayat."]],m:"cek mutu: hasil/paket",rx:0,ry:6,lb:"Ruang Produser"}
 ];
 const hair=["#2b1b14","#5a3a22","#141414","#7a3b1d","#2b1b14","#3a2a5a"];
 function room(s,i){
@@ -145,7 +145,7 @@ const world=$("#world");
 world.innerHTML=plaza()+`<text x="${sx}" y="${sy}" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="4" style="fill:var(--ink)" opacity=".55">ANK STUDIO</text>`
  +[[-1,-1],[18,-1],[-1,12],[18,12],[-1,5],[18,5]].map(v=>tree(...v)).join("")
  +[...S.map((s,i)=>i?[s.rx+s.ry,room(s,i)]:null).filter(Boolean),[11,lamp(5.5,5.5)],[17,lamp(11.5,5.5)]].sort((a,b)=>a[0]-b[0]).map(v=>v[1]).join("");
-let cur=0,wt=null,nv=1;
+let cur=0,wt=null,nv=1,aktifSkill="stickman";
 const sheet=$("#sheet"),slug=i=>S[i].tab.toLowerCase();
 function focus(i){
  const st=$("#stage").getBoundingClientRect(),w=st.width,h=st.height;let x,y,s;
@@ -155,17 +155,17 @@ function focus(i){
  document.querySelectorAll(".room").forEach(r=>r.classList.toggle("dim",i>0&&+r.dataset.i!=i));
 }
 const chips=(a,cls,k)=>`<div class="chips">${a.map((v,j)=>`<button class="${cls}${j==k?" on":""}" data-v="${v}">${v}</button>`).join("")}</div>`;
-const mode=m=>m=="a"?`<div class="chips"><button data-n="-1">−</button><button class="on">${nv} video</button><button data-n="1">+</button></div><p>Tekan Mulai: tim memilih topik dan bekerja sampai siap unggah.</p>`
- :`<ul>${[["Gambar uji","Setujui gaya sebelum dianimasikan."],["Naskah","Baca dan setujui hook serta isi."],["Pratinjau","Tonton video sebelum paket dibuat."]].map(v=>`<li class="ck"><b>${v[0]}</b>${v[1]}</li>`).join("")}</ul>`;
+const mode=m=>m=="a"?`<div class="chips"><button data-n="-1">−</button><button class="on">${nv} video</button><button data-n="1">+</button></div><p>Skill aktif: <b>${aktifSkill}</b>. Jalankan workflow Produksi di GitHub Actions untuk menghasilkan paket baru.</p>`
+ :`<ul>${[["Cek file paket","Pastikan video_9x16.mp4, thumbnail.png, dan judul.txt terisi."],["Cek durasi","Durasi video berada di rentang 15–90 detik."],["Simpan riwayat","Topik dicatat otomatis setelah lulus cek mutu."]].map(v=>`<li class="ck"><b>${v[0]}</b>${v[1]}</li>`).join("")}</ul>`;
 const W="Langit tampak biru. Tapi bukan karena laut memantulkannya. Ternyata, cahaya biru lebih mudah terhambur di udara.".split(" ");
 const E=[()=>"",
-()=>`<div class="rot">${[["Sejarah",2],["Anatomi",4],["Bongkar Rumah",6],["Laut",9]].map((v,k)=>`<div class="${k==3?"pick":""}"><span>${v[0]}</span><em>${v[1]} hari lalu</em></div>`).join("")}</div>`,
-()=>chips(["Isometrik dibongkar","Islami sinematik 2D","Kaligrafi bergerak","Cat air","Ukiyo-e","Cetak biru","RPG piksel","Wayang bayangan","Papan kapur","Anime 80-an","Low-poly","Tinta Cina"],"sty",0),
+()=>`<div class="rot">${[["Sejarah",2],["Anatomi",4],["Kisah Hikmah",6],["Sains Alam",9]].map((v,k)=>`<div class="${k==3?"pick":""}"><span>${v[0]}</span><em>${v[1]} hari lalu</em></div>`).join("")}</div>`,
+()=>chips(["Stickman","Episodes","Elegan"],"skl",0),
 ()=>`<div class="air"><span class="dot blink"></span>ON AIR</div><div class="scr" id="scr">${W.map(x=>`<span>${x}</span>`).join(" ")}</div>`,
-()=>`<div class="ar"><i></i></div><div class="bar"><i></i></div>`+chips(["9:16","16:9","1:1"],"fmt",0),
+()=>`<div class="ar"><i></i></div><div class="bar"><i></i></div>`+chips(["9:16"],"fmt",0),
 ()=>`<div class="thumb"></div>`+chips(["Kenapa langit biru, bukan hijau?","Rahasia di balik biru langit"],"opt",0)+chips(["#fakta","#sains","#shorts"],"tg",9),
-()=>chips(["Otomatis","Manual"],"md",0).replace(/data-v="Otomatis"/,'data-m="a"').replace(/data-v="Manual"/,'data-m="m"')+`<div id="mo">${mode("a")}</div>`];
-const FAQ=[["Pilih mode otomatis atau manual?","Otomatis: pilih jumlah video lalu tekan Mulai. Manual: Anda menyetujui gambar uji, naskah, dan pratinjau."],["Format video apa saja?","9:16 untuk Shorts dan Reels, 16:9 untuk YouTube, dan 1:1 untuk feed."],["Suara narasinya dari mana?","Lewat Google AI Studio (Gemini), tanpa ElevenLabs."]];
+()=>chips(["Otomatis","Checklist"],"md",0).replace(/data-v="Otomatis"/,'data-m="a"').replace(/data-v="Checklist"/,'data-m="m"')+`<div id="mo">${mode("a")}</div>`];
+const FAQ=[["Apa saja skill edit yang tersedia?","Stickman (latar berganti & ekspresif), Episodes (seri ber episode), dan Elegan (gradasi bersih & gerak halus)."],["Format video apa saja?","Saat ini mesin merender format vertikal 9:16 (video_9x16.mp4) ke folder hasil/paket."],["Suara narasinya dari mana?","Lewat Google AI Studio / Gemini TTS."]];
 function speak(){let n=0;const w=[...document.querySelectorAll("#scr span")];wt=setInterval(()=>{w.forEach((e,k)=>e.classList.toggle("w",k==n));n=(n+1)%(w.length+2)},300)}
 function go(i){
  cur=(i+S.length)%S.length;const s=S[cur];focus(cur);clearInterval(wt);
@@ -223,7 +223,7 @@ document.addEventListener("click",e=>{
  if(b){
   if(b.dataset.n){nv=Math.min(5,Math.max(1,nv+ +b.dataset.n));mo.innerHTML=mode("a");return}
   if(b.dataset.m){sel(b);mo.innerHTML=mode(b.dataset.m);return}
-  if(b.classList.contains("sty"))sel(b,x=>$("#mono").textContent="gaya: "+x.dataset.v.toLowerCase());
+  if(b.classList.contains("skl"))sel(b,x=>{aktifSkill=x.dataset.v.toLowerCase();$("#mono").textContent="skill: "+aktifSkill});
   if(b.classList.contains("fmt"))sel(b,x=>{$(".ar i").style.aspectRatio=x.dataset.v.replace(":"," / ");$("#mono").textContent="render → video_"+x.dataset.v.replace(":","x")+".mp4"});
   if(b.classList.contains("opt"))sel(b,x=>$("#mono").textContent="judul: "+x.dataset.v);
   return}
