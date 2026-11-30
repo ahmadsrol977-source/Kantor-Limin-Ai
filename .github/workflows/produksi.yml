@@ -1,5 +1,5 @@
 name: Produksi
-run-name: Produksi · ${{ inputs.topik || 'topik otomatis' }}
+run-name: Produksi · ${{ inputs.topik || 'topik otomatis' }} (${{ inputs.skill || 'stickman' }})
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +11,11 @@ on:
         type: choice
         options: ["tidak", "ya"]
         default: "tidak"
+      skill:
+        description: Pilih skill editing
+        type: choice
+        options: ["stickman", "episodes", "elegan"]
+        default: "stickman"
   # Nyalakan jadwal harian setelah uji berhasil: hapus tanda # di dua baris berikut
   # schedule:
   #   - cron: "0 22 * * *"
@@ -25,6 +30,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       TOPIK: ${{ inputs.topik }}
       GAMBAR: ${{ inputs.gambar }}
+      SKILL_EDIT: ${{ inputs.skill }}
     steps:
       - uses: actions/checkout@v4
       - name: Siapkan FFmpeg
