@@ -385,11 +385,48 @@ function cek() {
   tulis("mesin/riwayat.json", rw.slice(-300));
 }
 async function gambar() { console.log("Gambar AI belum aktif; renderer memakai grafis vektor."); }
-const T = { riset, naskah, suara, render, paket, cek, gambar };
-  if (!T[tahap]) throw new Error("Tahap tidak dikenal: " + tahap);
-  await T[tahap]();
-} catch (e) {
-  console.error("GAGAL:", e.message);
-  ringkas("### Gagal\n" + e.message);
-  process.exit(1);
+// ----------------------------------------------------------------
+// 7. EKSEKUSI TAHAP PRODUKSI
+
+const T = {
+  riset,
+  naskah,
+  suara,
+  render,
+  paket,
+  cek,
+  gambar,
+};
+
+async function main() {
+  try {
+    if (!T[tahap]) {
+      throw new Error("Tahap tidak dikenal: " + tahap);
+    }
+
+    console.log("==================================");
+    console.log("ANK STUDIO - PRODUKSI VIDEO");
+    console.log("==================================");
+    console.log("Skill  :", SKILL);
+    console.log("Tahap  :", tahap);
+    console.log("Durasi :", MENIT, "menit");
+    console.log("==================================");
+
+    await T[tahap]();
+
+    console.log("==================================");
+    console.log("TAHAP SELESAI:", tahap);
+    console.log("==================================");
+
+  } catch (e) {
+    console.error("==================================");
+    console.error("GAGAL:", e.message);
+    console.error("==================================");
+
+    ringkas("### Gagal\n" + e.message);
+
+    process.exitCode = 1;
+  }
 }
+
+main();
