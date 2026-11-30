@@ -12,7 +12,7 @@
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0f172a;
+            background-color: #0b1324;
             color: #f8fafc;
             display: flex;
             flex-direction: column;
@@ -25,51 +25,123 @@
             text-align: center;
         }
         header h1 {
-            font-size: 2.5rem;
+            font-size: 2.2rem;
             color: #eab308;
             text-transform: uppercase;
             letter-spacing: 2px;
         }
+        header p {
+            color: #94a3b8;
+            margin-top: 6px;
+        }
         #dashboard-container {
             width: 100%;
-            max-width: 900px;
-            background: #1e293b;
+            max-width: 920px;
+            background: #141f38;
             border-radius: 16px;
             padding: 20px;
+            border: 1px solid #263659;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .skill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .skill-btn {
+            background: #1e2d4d;
+            color: #e2e8f0;
+            border: 1px solid #334875;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .skill-btn.active {
+            background: #eab308;
+            color: #0b1324;
+            border-color: #eab308;
         }
         .preview-box {
             width: 100%;
             border-radius: 12px;
             overflow: hidden;
-            background: #090d16;
+            background: #080d19;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 500px;
-            border: 2px solid #334155;
+            min-height: 440px;
+            border: 1px solid #263659;
         }
         .status-panel {
             margin-top: 20px;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
+            gap: 14px;
         }
         .status-card {
-            background: #334155;
+            background: #1b2946;
             padding: 15px;
-            border-radius: 8px;
+            border-radius: 10px;
             border-left: 4px solid #eab308;
         }
         .status-card h3 {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: #94a3b8;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
         }
         .status-card p {
-            font-size: 1.2rem;
-            font-weight: bold;
+            font-size: 1.05rem;
+            font-weight: 700;
             color: #f8fafc;
+        }
+        .pipeline-box {
+            margin-top: 20px;
+            background: #1b2946;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #2d4069;
+        }
+        .pipeline-box h3 {
+            font-size: 0.95rem;
+            color: #eab308;
+            margin-bottom: 10px;
+        }
+        .steps-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .step-pill {
+            background: #0f172a;
+            border: 1px solid #334875;
+            color: #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-family: monospace;
+        }
+        .hint-text {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        code {
+            background: #0b1324;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fde047;
         }
     </style>
 </head>
@@ -77,56 +149,111 @@
 
     <header>
         <h1>ANK STUDIO</h1>
-        <p>Dasbor Kantor Isometrik Limin AI</p>
+        <p>Dasbor Produksi Cloud · Kantor Limin AI</p>
     </header>
 
     <div id="dashboard-container">
+        <div class="controls-bar">
+            <div class="skill-group" id="skill-buttons">
+                <button class="skill-btn active" data-skill="stickman">Stickman</button>
+                <button class="skill-btn" data-skill="elegan">Elegan</button>
+                <button class="skill-btn" data-skill="episodes">Episodes</button>
+            </div>
+            <span class="hint-text" id="skill-desc">Renderer: mesin/render_skill.py (9:16 · 1080×1920)</span>
+        </div>
+
         <div class="preview-box">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
                 <defs>
                     <linearGradient id="floorG" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#334155"/>
-                        <stop offset="100%" stop-color="#1e293b"/>
+                        <stop offset="0%" stop-color="#1e3a34"/>
+                        <stop offset="100%" stop-color="#0f1f1c"/>
                     </linearGradient>
                 </defs>
-                <!-- Room Base -->
-                <path d="M400 100 L750 275 L400 450 L50 275 Z" fill="url(#floorG)" stroke="#475569" stroke-width="3"/>
-                <path d="M50 275 L400 450 L400 550 L50 375 Z" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-                <path d="M400 450 L750 275 L750 375 L400 550 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
-                <!-- Desk Main -->
-                <path d="M300 300 L500 400 L460 420 L260 320 Z" fill="#64748b"/>
-                <path d="M260 320 L460 420 L460 440 L260 340 Z" fill="#475569"/>
-                <circle cx="320" cy="350" r="15" fill="#eab308"/>
-                <!-- Server Rack -->
-                <rect x="620" y="200" width="60" height="150" fill="#0f172a" stroke="#eab308" stroke-width="4"/>
-                <line x1="630" y1="230" x2="670" y2="230" stroke="#22c55e" stroke-width="6"/>
-                <line x1="630" y1="260" x2="670" y2="260" stroke="#22c55e" stroke-width="6"/>
-                <line x1="630" y1="290" x2="670" y2="290" stroke="#22c55e" stroke-width="6"/>
-                <!-- Characters / Agents -->
-                <circle cx="340" cy="360" r="20" fill="#38bdf8"/>
-                <circle cx="340" cy="345" r="12" fill="#fef08a"/>
-                <circle cx="650" cy="330" r="20" fill="#c084fc"/>
-                <circle cx="650" cy="315" r="12" fill="#fef08a"/>
-                <!-- Live Status Text -->
-                <text x="400" y="500" fill="#eab308" text-anchor="middle" font-size="24" font-weight="bold">ANTIGRAVITY ENGINE: STANDBY</text>
+                <!-- Isometric Cloud Studio Floor -->
+                <path d="M400 100 L750 275 L400 450 L50 275 Z" fill="url(#floorG)" stroke="#2dd4bf" stroke-width="2"/>
+                <path d="M50 275 L400 450 L400 550 L50 375 Z" fill="#0b1324" stroke="#1e293b" stroke-width="2"/>
+                <path d="M400 450 L750 275 L750 375 L400 550 Z" fill="#141f38" stroke="#1e293b" stroke-width="2"/>
+                <!-- Production Console -->
+                <path d="M295 295 L495 395 L455 415 L255 315 Z" fill="#334155"/>
+                <path d="M255 315 L455 415 L455 435 L255 335 Z" fill="#1e293b"/>
+                <circle cx="320" cy="345" r="14" fill="#eab308"/>
+                <!-- Cloud Runner Rack -->
+                <rect x="615" y="195" width="64" height="150" rx="6" fill="#0b1324" stroke="#eab308" stroke-width="3"/>
+                <line x1="627" y1="225" x2="667" y2="225" stroke="#22c55e" stroke-width="5"/>
+                <line x1="627" y1="255" x2="667" y2="255" stroke="#22c55e" stroke-width="5"/>
+                <line x1="627" y1="285" x2="667" y2="285" stroke="#eab308" stroke-width="5"/>
+                <!-- Studio Characters -->
+                <circle cx="345" cy="355" r="18" fill="#38bdf8"/>
+                <circle cx="345" cy="340" r="10" fill="#fef08a"/>
+                <circle cx="647" cy="325" r="18" fill="#eab308"/>
+                <circle cx="647" cy="310" r="10" fill="#fef08a"/>
+                <!-- Live Cloud Status -->
+                <text id="svg-status" x="400" y="495" fill="#eab308" text-anchor="middle" font-size="22" font-weight="bold">GITHUB ACTIONS PIPELINE · SKILL: STICKMAN</text>
             </svg>
         </div>
 
         <div class="status-panel">
             <div class="status-card">
-                <h3>Status Mesin</h3>
-                <p>Menunggu Pemicu Lokal</p>
+                <h3>Eksekusi Utama</h3>
+                <p>GitHub Actions Cloud</p>
             </div>
             <div class="status-card">
-                <h3>Mode Render</h3>
-                <p>Anti Gravity External</p>
+                <h3>Mesin Produksi</h3>
+                <p>mesin/produksi.mjs</p>
             </div>
             <div class="status-card">
-                <h3>Output Target</h3>
-                <p>Sinkronisasi Lokal</p>
+                <h3>Hasil Keluaran</h3>
+                <p>GitHub Releases (9:16)</p>
             </div>
         </div>
+
+        <div class="pipeline-box">
+            <h3>Tahapan Produksi (`node mesin/produksi.mjs &lt;tahap&gt;`)</h3>
+            <div class="steps-list">
+                <span class="step-pill">1. riset</span>
+                <span class="step-pill">2. naskah</span>
+                <span class="step-pill">3. suara</span>
+                <span class="step-pill">4. render</span>
+                <span class="step-pill">5. paket</span>
+                <span class="step-pill">6. cek</span>
+            </div>
+            <p class="hint-text">
+                Pastikan <code>GEMINI_API_KEY</code> tersimpan di <strong>Settings → Secrets and variables → Actions</strong>, serta <code>ffmpeg</code>, <code>numpy</code>, dan <code>Pillow</code> terpasang di langkah workflow sebelum menjalankan <code>mesin/render_skill.py</code>.
+            </p>
+        </div>
     </div>
+
+    <script>
+        const info = {
+            stickman: {
+                desc: "Renderer: mesin/render_skill.py stickman (9:16 · 1080×1920)",
+                label: "GITHUB ACTIONS PIPELINE · SKILL: STICKMAN"
+            },
+            elegan: {
+                desc: "Renderer: mesin/render_skill.py elegan (9:16 · 1080×1920)",
+                label: "GITHUB ACTIONS PIPELINE · SKILL: ELEGAN"
+            },
+            episodes: {
+                desc: "Serial Dialog: episode.json + audio → render video 9:16",
+                label: "GITHUB ACTIONS PIPELINE · SKILL: EPISODES"
+            }
+        };
+
+        const buttons = document.querySelectorAll(".skill-btn");
+        const descEl = document.getElementById("skill-desc");
+        const svgStatusEl = document.getElementById("svg-status");
+
+        buttons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                buttons.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                const sk = btn.dataset.skill;
+                descEl.textContent = info[sk].desc;
+                svgStatusEl.textContent = info[sk].label;
+            });
+        });
+    </script>
 
 </body>
 </html>
