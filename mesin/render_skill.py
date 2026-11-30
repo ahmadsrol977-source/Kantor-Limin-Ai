@@ -5,7 +5,17 @@ plan.json dibuat oleh produksi.mjs (naskah + waktu kata dari audio)."""
 import argparse, json, math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-
+_ac = Image.Image.alpha_composite
+def _safe_ac(self, im, dest=(0, 0), source=(0, 0)):
+    x, y = int(dest[0]), int(dest[1])
+    if x < 0 or y < 0:
+        dx, dy = max(0, -x), max(0, -y)
+        if dx >= im.width or dy >= im.height:
+            return
+        im = im.crop((source[0] + dx, source[1] + dy, im.width, im.height))
+        return _ac(self, im, (max(0, x), max(0, y)))
+    return _ac(self, im, dest, source)
+Image.Image.alpha_composite = _safe_ac
 FPS = 30
 LW, LH = 1080, 1920
 YEL, WHITE = (255, 214, 10), (255, 255, 255)          # Elegan: hanya putih dan kuning
@@ -168,7 +178,7 @@ def make_icon(name, size, t, col, col2, sw):
                 pts.append((r * math.cos(a), r * math.sin(a)))
             poly(pts, col, fill=None)
         elif name == "tanya":
-            pts = [(0.45 * math.cos(math.radians(a)) , -0.35 + 0.45 * math.sin(math.radians(a))) for a in range(200, 20, 15)]
+            pts = [(0.45 * math.cos(math.radians(a)) , -0.35 + 0.45 * math.sin(math.radians(a))) for a in range(180, 406, 15)]
             pts += [(0.0, 0.2), (0.0, 0.42)]
             L(pts)
             circ(0, 0.78, 0.06, col2, fill=col2)
