@@ -12,8 +12,8 @@
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a1a;
-            color: #ffffff;
+            background-color: #0f172a;
+            color: #f8fafc;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -26,32 +26,28 @@
         }
         header h1 {
             font-size: 2.5rem;
-            color: #f5c945;
+            color: #eab308;
             text-transform: uppercase;
             letter-spacing: 2px;
         }
         #dashboard-container {
             width: 100%;
             max-width: 900px;
-            background: #26262a;
+            background: #1e293b;
             border-radius: 16px;
             padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
         }
         .preview-box {
             width: 100%;
-            border-radius: 8px;
+            border-radius: 12px;
             overflow: hidden;
-            background: #000;
+            background: #090d16;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 450px;
-        }
-        .preview-box img {
-            width: 100%;
-            height: auto;
-            display: block;
+            min-height: 500px;
+            border: 2px solid #334155;
         }
         .status-panel {
             margin-top: 20px;
@@ -60,19 +56,20 @@
             gap: 15px;
         }
         .status-card {
-            background: #32323a;
+            background: #334155;
             padding: 15px;
             border-radius: 8px;
-            border-left: 4px solid #f5c945;
+            border-left: 4px solid #eab308;
         }
         .status-card h3 {
             font-size: 0.9rem;
-            color: #a1a1aa;
+            color: #94a3b8;
             margin-bottom: 5px;
         }
         .status-card p {
             font-size: 1.2rem;
             font-weight: bold;
+            color: #f8fafc;
         }
     </style>
 </head>
@@ -85,21 +82,48 @@
 
     <div id="dashboard-container">
         <div class="preview-box">
-            <img src="hasil/preview.svg" alt="Pratinjau Kantor Limin AI" onerror="this.onerror=null;this.src='placeholder.svg';">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+                <defs>
+                    <linearGradient id="floorG" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#334155"/>
+                        <stop offset="100%" stop-color="#1e293b"/>
+                    </linearGradient>
+                </defs>
+                <!-- Room Base -->
+                <path d="M400 100 L750 275 L400 450 L50 275 Z" fill="url(#floorG)" stroke="#475569" stroke-width="3"/>
+                <path d="M50 275 L400 450 L400 550 L50 375 Z" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                <path d="M400 450 L750 275 L750 375 L400 550 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+                <!-- Desk Main -->
+                <path d="M300 300 L500 400 L460 420 L260 320 Z" fill="#64748b"/>
+                <path d="M260 320 L460 420 L460 440 L260 340 Z" fill="#475569"/>
+                <circle cx="320" cy="350" r="15" fill="#eab308"/>
+                <!-- Server Rack -->
+                <rect x="620" y="200" width="60" height="150" fill="#0f172a" stroke="#eab308" stroke-width="4"/>
+                <line x1="630" y1="230" x2="670" y2="230" stroke="#22c55e" stroke-width="6"/>
+                <line x1="630" y1="260" x2="670" y2="260" stroke="#22c55e" stroke-width="6"/>
+                <line x1="630" y1="290" x2="670" y2="290" stroke="#22c55e" stroke-width="6"/>
+                <!-- Characters / Agents -->
+                <circle cx="340" cy="360" r="20" fill="#38bdf8"/>
+                <circle cx="340" cy="345" r="12" fill="#fef08a"/>
+                <circle cx="650" cy="330" r="20" fill="#c084fc"/>
+                <circle cx="650" cy="315" r="12" fill="#fef08a"/>
+                <!-- Live Status Text -->
+                <text x="400" y="500" fill="#eab308" text-anchor="middle" font-size="24" font-weight="bold">ANTIGRAVITY ENGINE: STANDBY</text>
+            </svg>
         </div>
 
         <div class="status-panel">
             <div class="status-card">
                 <h3>Status Mesin</h3>
-                <p>Aktif / Standby</p>
+                <p>Menunggu Pemicu Lokal</p>
             </div>
             <div class="status-card">
                 <h3>Mode Render</h3>
-                <p>SVG Fallback</p>
+                <p>Anti Gravity External</p>
             </div>
             <div class="status-card">
                 <h3>Output Target</h3>
-                <p>/hasil</p>
+                <p>Sinkronisasi Lokal</p>
             </div>
         </div>
     </div>
