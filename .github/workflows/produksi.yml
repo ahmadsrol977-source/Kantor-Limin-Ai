@@ -7,15 +7,19 @@ on:
         description: Topik (kosongkan untuk dipilih otomatis)
         required: false
       gambar:
-        description: Gambar AI per adegan
+        description: Gambar AI per adegan (belum aktif)
         type: choice
         options: ["tidak", "ya"]
         default: "tidak"
       skill:
         description: Pilih skill editing
         type: choice
-        options: ["stickman", "episodes", "elegan"]
+        options: ["stickman", "elegan"]
         default: "stickman"
+      menit:
+        description: Durasi video (menit, 1-10)
+        required: false
+        default: "1"
   # Nyalakan jadwal harian setelah uji berhasil: hapus tanda # di dua baris berikut
   # schedule:
   #   - cron: "0 22 * * *"
@@ -30,11 +34,24 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       TOPIK: ${{ inputs.topik }}
       GAMBAR: ${{ inputs.gambar }}
-      SKILL_EDIT: ${{ inputs.skill }}
+      SKILL: ${{ inputs.skill || 'stickman' }}
+      MENIT: ${{ inputs.menit || '1' }}
+      FONT_DIR: ${{ github.workspace }}/mesin/fonts
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Siapkan FFmpeg
-        run: sudo apt-get update -y > /dev/null && sudo apt-get install -y ffmpeg > /dev/null
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Siapkan FFmpeg, Python dan font
+        run: |
+          sudo apt-get update -y > /dev/null
+          sudo apt-get install -y ffmpeg python3-numpy python3-pil fonts-dejavu-core > /dev/null
+          mkdir -p mesin/fonts
+          G=https://github.com/google/fonts/raw/main/ofl
+          curl -fsSL "$G/poppins/Poppins-Bold.ttf" -o mesin/fonts/Poppins-Bold.ttf || echo "Poppins gagal diunduh, memakai font cadangan"
+          curl -fsSL "$G/lora/Lora%5Bwght%5D.ttf" -o mesin/fonts/Lora-Variable.ttf || echo "Lora gagal diunduh, memakai font cadangan"
+          curl -fsSL "$G/lora/Lora-Italic%5Bwght%5D.ttf" -o mesin/fonts/Lora-Italic-Variable.ttf || echo "Lora Italic gagal diunduh, memakai font cadangan"
       - name: "#1 Memilih topik"
         run: node mesin/produksi.mjs riset
       - name: "#2 Menulis naskah"
@@ -54,6 +71,10 @@ jobs:
           name: paket
           path: hasil/paket
           retention-days: 7
+      - name: Terbitkan ke Releases
+        run: |
+          JUDUL=$(head -n1 hasil/paket/judul.txt)
+          gh release create "video-${{ github.run_number }}" hasil/paket/* --title "$JUDUL" --notes-file hasil/paket/deskripsi.txt
       - name: Simpan riwayat topik
         run: |
           git config user.name "ANK Studio"
