@@ -1,26 +1,56 @@
 name: Produksi
+run-name: Produksi · ${{ inputs.topik || 'topik otomatis' }}
 on:
   workflow_dispatch:
     inputs:
       topik:
-        description: Topik video
-        required: true
+        description: Topik (kosongkan untuk dipilih otomatis)
+        required: false
+      gambar:
+        description: Gambar AI per adegan
+        type: choice
+        options: ["tidak", "ya"]
+        default: "tidak"
+  # Nyalakan jadwal harian setelah uji berhasil: hapus tanda # di dua baris berikut
+  # schedule:
+  #   - cron: "0 22 * * *"
 permissions:
   contents: write
+concurrency: produksi
 jobs:
-  naskah:
+  produksi:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      TOPIK: ${{ inputs.topik }}
+      GAMBAR: ${{ inputs.gambar }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Tulis naskah
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TOPIK: ${{ inputs.topik }}
-        run: node mesin/naskah.mjs
+      - name: Siapkan FFmpeg
+        run: sudo apt-get update -y > /dev/null && sudo apt-get install -y ffmpeg > /dev/null
+      - name: "#1 Memilih topik"
+        run: node mesin/produksi.mjs riset
+      - name: "#2 Menulis naskah"
+        run: node mesin/produksi.mjs naskah
+      - name: "#3 Merekam narasi"
+        run: node mesin/produksi.mjs suara
+      - name: "#4 Membuat gambar adegan"
+        run: node mesin/produksi.mjs gambar
+      - name: "#5 Merender video"
+        run: node mesin/produksi.mjs render
+      - name: "#6 Thumbnail dan paket"
+        run: node mesin/produksi.mjs paket
+      - name: "#7 Mengecek mutu"
+        run: node mesin/produksi.mjs cek
       - uses: actions/upload-artifact@v4
         with:
-          name: naskah
-          path: hasil/naskah.json
+          name: paket
+          path: hasil/paket
+          retention-days: 7
+      - name: Simpan riwayat topik
+        run: |
+          git config user.name "ANK Studio"
+          git config user.email "studio@users.noreply.github.com"
+          git add mesin/riwayat.json
+          git commit -m "Riwayat topik" && git push || true
