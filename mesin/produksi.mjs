@@ -384,9 +384,8 @@ function cek() {
   mkdirSync("mesin", { recursive: true });
   tulis("mesin/riwayat.json", rw.slice(-300));
 }
-
-const T = { riset, naskah, suara, render, paket, cek };
-try {
+async function gambar() { console.log("Gambar AI belum aktif; renderer memakai grafis vektor."); }
+const T = { riset, naskah, suara, render, paket, cek, gambar };
   if (!T[tahap]) throw new Error("Tahap tidak dikenal: " + tahap);
   await T[tahap]();
 } catch (e) {
