@@ -1,0 +1,26 @@
+name: Produksi
+on:
+  workflow_dispatch:
+    inputs:
+      topik:
+        description: Topik video
+        required: true
+permissions:
+  contents: write
+jobs:
+  naskah:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tulis naskah
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOPIK: ${{ inputs.topik }}
+        run: node mesin/naskah.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naskah
+          path: hasil/naskah.json
