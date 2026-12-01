@@ -16,6 +16,7 @@ def _safe_ac(self, im, dest=(0, 0), source=(0, 0)):
         return _ac(self, im, (max(0, x), max(0, y)))
     return _ac(self, im, dest, source)
 Image.Image.alpha_composite = _safe_ac
+
 FPS = 30
 LW, LH = 1080, 1920
 YEL, WHITE = (255, 214, 10), (255, 255, 255)          # Elegan: hanya putih dan kuning
@@ -178,7 +179,7 @@ def make_icon(name, size, t, col, col2, sw):
                 pts.append((r * math.cos(a), r * math.sin(a)))
             poly(pts, col, fill=None)
         elif name == "tanya":
-            pts = [(0.45 * math.cos(math.radians(a)) , -0.35 + 0.45 * math.sin(math.radians(a))) for a in range(180, 406, 15)]
+            pts = [(0.45 * math.cos(math.radians(a)), -0.35 + 0.45 * math.sin(math.radians(a))) for a in range(180, 406, 15)]
             pts += [(0.0, 0.2), (0.0, 0.42)]
             L(pts)
             circ(0, 0.78, 0.06, col2, fill=col2)
@@ -223,12 +224,83 @@ def make_icon(name, size, t, col, col2, sw):
         elif name == "centang_kotak":
             poly([(-0.9, -0.6), (0.9, -0.6), (0.9, 0.6), (-0.9, 0.6)])
             L([(-0.4, 0.0), (-0.1, 0.3), (0.45, -0.3)], col2, w * 1.2)
+        elif name == "grafik_naik":
+            L([(-0.85, -0.8), (-0.85, 0.8), (0.85, 0.8)])
+            L([(-0.6, 0.5), (-0.15, 0.1), (0.15, 0.3), (0.75, -0.5)], col2)
+            L([(0.45, -0.5), (0.75, -0.5), (0.75, -0.2)], col2)
+        elif name == "grafik_turun":
+            L([(-0.85, -0.8), (-0.85, 0.8), (0.85, 0.8)])
+            L([(-0.6, -0.5), (-0.15, -0.1), (0.15, -0.3), (0.75, 0.5)], col2)
+            L([(0.45, 0.5), (0.75, 0.5), (0.75, 0.2)], col2)
+        elif name == "gembok":
+            poly([(-0.55, -0.05), (0.55, -0.05), (0.55, 0.8), (-0.55, 0.8)])
+            arc = [(0.35 * math.cos(math.radians(a)), -0.4 - 0.35 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+            L([(0.35, -0.05)] + arc + [(-0.35, -0.05)], col2)
+            circ(0, 0.3, 0.09, col2, fill=col2, ww=w * 0.3)
+        elif name == "kalender":
+            poly([(-0.8, -0.6), (0.8, -0.6), (0.8, 0.8), (-0.8, 0.8)])
+            L([(-0.8, -0.2), (0.8, -0.2)])
+            L([(-0.4, -0.85), (-0.4, -0.45)], col2)
+            L([(0.4, -0.85), (0.4, -0.45)], col2)
+            for px_, py_ in ((-0.4, 0.15), (0.0, 0.15), (0.4, 0.15), (-0.4, 0.5), (0.0, 0.5)):
+                circ(px_, py_, 0.06, col2, fill=col2, ww=w * 0.3)
+        elif name == "kopi":
+            poly([(-0.6, -0.1), (0.5, -0.1), (0.4, 0.75), (-0.5, 0.75)])
+            L([(0.5, 0.05), (0.8, 0.1), (0.8, 0.4), (0.45, 0.45)], col2)
+            for k_ in (-0.25, 0.1):
+                m_ = 0.08 * math.sin(t * 3 + k_ * 5)
+                L([(k_, -0.3), (k_ + 0.08 + m_, -0.5), (k_ - 0.04, -0.7)], col2, w * 0.6)
+        elif name == "roket":
+            poly([(0, -0.9), (0.3, -0.3), (0.3, 0.4), (-0.3, 0.4), (-0.3, -0.3)])
+            L([(0.3, 0.05), (0.62, 0.5), (0.3, 0.4)], col2)
+            L([(-0.3, 0.05), (-0.62, 0.5), (-0.3, 0.4)], col2)
+            circ(0, -0.25, 0.12, col2)
+            fl = 0.9 + 0.12 * math.sin(t * 14)
+            L([(-0.15, 0.5), (0, fl), (0.15, 0.5)], col2, w * 0.7)
+        elif name == "pohon":
+            L([(0, 0.85), (0, 0.15)])
+            circ(0, -0.3, 0.55)
+            L([(0, 0.5), (0.3, 0.28)], col2, w * 0.7)
+            L([(0, 0.35), (-0.28, 0.15)], col2, w * 0.7)
+        elif name == "petir":
+            poly([(0.2, -0.9), (-0.4, 0.1), (0.0, 0.1), (-0.2, 0.9), (0.5, -0.2), (0.05, -0.2)], col2)
+        elif name == "jempol":
+            poly([(-0.8, -0.1), (-0.45, -0.1), (-0.45, 0.75), (-0.8, 0.75)])
+            poly([(-0.45, -0.05), (-0.1, -0.35), (0.0, -0.85), (0.25, -0.85), (0.25, -0.3), (0.78, -0.3), (0.7, 0.55), (-0.45, 0.75)], col2)
+        elif name == "bendera":
+            L([(-0.5, 0.9), (-0.5, -0.85)])
+            poly([(-0.5, -0.85), (0.7, -0.5 + 0.06 * math.sin(t * 5)), (-0.5, -0.1)], col2)
+        elif name == "chat":
+            poly([(-0.8, -0.6), (0.8, -0.6), (0.8, 0.3), (-0.1, 0.3), (-0.5, 0.75), (-0.45, 0.3), (-0.8, 0.3)])
+            for px_ in (-0.35, 0, 0.35):
+                circ(px_, -0.15, 0.06, col2, fill=col2, ww=w * 0.3)
+        elif name == "mata":
+            xs_ = [i / 12 * 1.7 - 0.85 for i in range(13)]
+            L([(x_, -0.5 * (1 - (x_ / 0.85) ** 2)) for x_ in xs_] + [(x_, 0.5 * (1 - (x_ / 0.85) ** 2)) for x_ in reversed(xs_)], col)
+            circ(0, 0, 0.26, col2)
+            circ(0 + 0.05 * math.sin(t * 2), 0, 0.09, col2, fill=col2, ww=w * 0.3)
+        elif name == "mobil":
+            poly([(-0.9, 0.3), (-0.9, -0.05), (-0.5, -0.1), (-0.3, -0.5), (0.35, -0.5), (0.6, -0.1), (0.9, 0.0), (0.9, 0.3)])
+            circ(-0.5, 0.35, 0.2, col2)
+            circ(0.5, 0.35, 0.2, col2)
+        elif name == "mic":
+            poly([(-0.28, -0.8), (0.28, -0.8), (0.28, 0.0), (-0.28, 0.0)])
+            arc = [(0.5 * math.cos(math.radians(a)), -0.05 + 0.5 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+            L(arc, col2)
+            L([(0, 0.45), (0, 0.85)], col2)
+            L([(-0.3, 0.85), (0.3, 0.85)], col2)
+        elif name == "orang":
+            circ(0, -0.4, 0.3)
+            L([(-0.75, 0.85), (-0.7, 0.45)] + [(0.7 * math.cos(math.radians(a)), 0.45 - 0.5 * math.sin(math.radians(a))) for a in range(180, -1, -15)] + [(0.75, 0.85)], col2)
+        elif name == "hati_patah":
+            L([(0, -0.35), (-0.45, -0.75), (-0.85, -0.3), (0, 0.8), (0.85, -0.3), (0.45, -0.75), (0, -0.35)])
+            L([(0.0, -0.35), (-0.15, 0.0), (0.12, 0.2), (-0.05, 0.55)], col2, w * 0.7)
         else:  # "tanya" cadangan: lingkaran
             circ(0, 0, 0.8)
     return ss(size, size, fn)
 
 
-ICONS = ["segitiga", "ulang", "dadu", "perisai", "centang_kotak", "pancing", "rumah", "hati", "buku", "jam", "uang", "centang", "silang", "lampu", "matahari", "bulan", "hp", "panah", "bintang", "tanya", "timbangan", "tetes", "kunci", "api"]
+ICONS = ["grafik_naik", "grafik_turun", "gembok", "kalender", "kopi", "roket", "pohon", "petir", "jempol", "bendera", "chat", "mata", "mobil", "mic", "orang", "hati_patah", "segitiga", "ulang", "dadu", "perisai", "centang_kotak", "pancing", "rumah", "hati", "buku", "jam", "uang", "centang", "silang", "lampu", "matahari", "bulan", "hp", "panah", "bintang", "tanya", "timbangan", "tetes", "kunci", "api"]
 
 # ---------------------------------------------------------------- stickman
 POSES = {  # sudut segmen (derajat dari bawah, positif = keluar badan): (lengan atas, lengan bawah)
@@ -241,11 +313,15 @@ POSES = {  # sudut segmen (derajat dari bawah, positif = keluar badan): (lengan 
     "sedih": dict(la=(8, 4), ra=(8, 4), mouth="frown", down=True),
     "lari": dict(la=(60, 30), ra=(-40, -10), mouth="open", run=True),
     "jelaskan": dict(la=(14, 8), ra=(70, 120), mouth="open"),
+    "jalan": dict(la=(28, 14), ra=(-28, -14), mouth="smile", run=True, amp=0.55),
+    "lompat": dict(la=(140, 165), ra=(140, 165), mouth="open", jump=True),
 }
 
 
-def stickman(size, t, pose, col, sw, face_col=None):
+def stickman(size, t, pose, col, sw, face_col=None, acc=None, flip=False):
     p = POSES.get(pose, POSES["diam"])
+    acc = acc or []
+    amp = p.get("amp", 1.0)
 
     def fn(d, k):
         S = size * k
@@ -254,7 +330,9 @@ def stickman(size, t, pose, col, sw, face_col=None):
         w = sw * k
         bob = 0.025 * math.sin(t * 2.4)
         run = p.get("run")
-        sway = math.sin(t * 9) if run else math.sin(t * 2.0) * 0.25
+        sway = math.sin(t * (9 if amp >= 1 else 6.5)) if run else math.sin(t * 2.0) * 0.25
+        if p.get('jump'):
+            bob = -0.22 * abs(math.sin(t * 4))
         hx, hy = (0.06 if p.get("down") else 0), (-1.08 + bob + (0.05 if p.get("down") else 0))
         P = lambda x, y: (cx + x * u, cy + y * u)
         sh, hip = (0, -0.7 + bob), (0, 0.18)
@@ -280,6 +358,25 @@ def stickman(size, t, pose, col, sw, face_col=None):
         else:
             line(d, [P(hx - 0.1, hy + 0.14), P(hx + 0.1, hy + 0.14)], w * 0.55, ec)
 
+        # aksesori (tokoh jadi lebih beragam)
+        if "topi" in acc:
+            pts = [P(hx + 0.38 * math.cos(math.radians(a)), hy - 0.24 - 0.30 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+            d.polygon(pts, fill=col)
+            line(d, [P(hx - 0.5, hy - 0.24), P(hx + 0.5, hy - 0.24)], w * 0.9, col)
+        if "rambut" in acc:
+            for ox in (-0.18, 0.0, 0.18):
+                line(d, [P(hx + ox, hy - 0.34), P(hx + ox * 1.6, hy - 0.52)], w * 0.7, col)
+        if "kacamata" in acc:
+            for ex in (-0.12, 0.12):
+                c1, c2 = P(hx + ex - 0.1, hy - 0.06 - 0.1), P(hx + ex + 0.1, hy - 0.06 + 0.1)
+                d.ellipse((*c1, *c2), outline=col, width=int(w * 0.45))
+            line(d, [P(hx - 0.02, hy - 0.06), P(hx + 0.02, hy - 0.06)], w * 0.4, col)
+        if "dasi" in acc:
+            d.polygon([P(0, sh[1] + 0.02), P(0.07, sh[1] + 0.14), P(0, sh[1] + 0.5), P(-0.07, sh[1] + 0.14)], fill=ec)
+        if "tas" in acc:
+            q1, q2 = P(0.1, sh[1] + 0.1), P(0.36, sh[1] + 0.62)
+            d.rounded_rectangle((*q1, *q2), int(0.06 * u), outline=col, width=int(w * 0.8))
+
         def limb(root, ang, ln, side):
             dx = math.sin(math.radians(ang)) * side
             dy = math.cos(math.radians(ang))
@@ -288,8 +385,8 @@ def stickman(size, t, pose, col, sw, face_col=None):
         for side, key in ((-1, "la"), (1, "ra")):
             a1, a2 = p[key]
             if run:
-                a1 += sway * 35 * side * -1
-                a2 += sway * 20 * side * -1
+                a1 += sway * 35 * side * -1 * amp
+                a2 += sway * 20 * side * -1 * amp
             else:
                 a1 += sway * 6 * side
             sp = (side * 0.0, sh[1] + 0.06)
@@ -297,16 +394,34 @@ def stickman(size, t, pose, col, sw, face_col=None):
             ha = limb(el, a2, 0.42, side)
             line(d, [P(*sp), P(*el), P(*ha)], w, col)
         for side in (-1, 1):
-            a1 = 8 + (sway * 30 * side if run else 0)
+            a1 = 8 + (sway * 30 * side * amp if run else 0)
             kn = limb(hip, a1, 0.5, side)
             ft = limb(kn, a1 * 0.4 + 3, 0.5, side)
             line(d, [P(*hip), P(*kn), P(*ft)], w, col)
 
-    return ss(size, size, fn)
+    im = ss(size, size, fn)
+    return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
 
 
 # ---------------------------------------------------------------- umum
 _fv = {}
+_card = {}
+GOLD_N, GOLD_C = (227, 192, 113), (183, 115, 46)
+
+
+def card_img(w, h, r=30):
+    k = (w, h, r)
+    if k in _card:
+        return _card[k]
+    from PIL import ImageFilter
+    pad = 40
+    im = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + 14, pad + w, pad + h + 14), r, fill=(40, 30, 20, 75))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    ImageDraw.Draw(im).rounded_rectangle((pad, pad, pad + w, pad + h), r, fill=(255, 252, 244, 255))
+    _card[k] = im
+    return im
 
 
 def fontv(file, size, var):
@@ -387,7 +502,9 @@ def subtitle(frame, K, t, st):
     k = K[cur]
     if t > k["end"] + 0.45:
         return
-    words = k["kata"]
+    words = k.get("kata") or []
+    if not words:
+        return
     icmap = {clean(a["kata"]): a["ikon"] for a in k.get("ikon", [])} if st["stick"] else {}
     kunci = {clean(x) for x in k.get("kunci", [])}
     items = [dict(w=w["w"], c=clean(w["w"]), ic=icmap.get(clean(w["w"])), em=clean(w["w"]) in kunci, st=w["start"]) for w in words]
@@ -400,7 +517,8 @@ def subtitle(frame, K, t, st):
             c = []
     if c:
         ch.append(c)
-    idxs = [g for g in ch if ai in g][0]
+    matched = [g for g in ch if ai in g]
+    idxs = matched[0] if matched else ch[-1]
     fs = st["fs"]
     fn, fe = st["font"](fs), st["emph"](fs)
     sp = tl(D0, " ", fn)
@@ -443,6 +561,7 @@ STICK_BG = {
     "ungu": ((55, 38, 100), (62, 44, 110), False),
     "merah": ((74, 31, 26), (104, 46, 38), False),
     "krem": ((244, 241, 232), (230, 223, 204), True),
+    "biru": ((18, 32, 70), (52, 40, 110), False),
 }
 _bg = {}
 
@@ -535,107 +654,461 @@ def forbidden(size, col=(232, 90, 70), sw=14):
     return ss(size, size, fn)
 
 
-def stick_scene(plan, si, t):
-    scenes, K = plan["adegan"], plan["kalimat"]
+# ---------------------------------------------------------------- STICKMAN v2: adegan bervariasi
+FEET = 0.907  # posisi telapak kaki di kanvas stickman (pecahan tinggi)
+_glow = None
+
+
+def pal(light):
+    return ((19, 78, 58), (184, 134, 11), (19, 78, 58)) if light else (WHITE, G_YEL, G_GREEN)
+
+
+def add_glow(frame, t, light):
+    """satu cahaya lembut yang bergeser pelan (latar tetap bersih, tapi hidup)."""
+    global _glow
+    if light:
+        return
+    if _glow is None:
+        n = 900
+        yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+        r = np.sqrt(((xx - n / 2) / (n / 2)) ** 2 + ((yy - n / 2) / (n / 2)) ** 2)
+        arr = np.zeros((n, n, 4), np.uint8)
+        arr[..., :3] = 255
+        arr[..., 3] = (np.clip(1 - r, 0, 1) ** 2 * 62).astype(np.uint8)
+        _glow = Image.fromarray(arr, "RGBA")
+    gx, gy = LW * (0.5 + 0.28 * math.sin(t * 0.35)), LH * (0.38 + 0.08 * math.cos(t * 0.27))
+    frame.alpha_composite(_glow, (int(gx - 450), int(gy - 450)))
+
+
+def cam(frame, z, cx=None, cy=None):
+    if z <= 1.002:
+        return frame
+    w, h = int(LW / z), int(LH / z)
+    cx = LW / 2 if cx is None else cx
+    cy = LH * 0.46 if cy is None else cy
+    x, y = int(min(max(cx - w / 2, 0), LW - w)), int(min(max(cy - h / 2, 0), LH - h))
+    return frame.crop((x, y, x + w, y + h)).resize((LW, LH), Image.BILINEAR)
+
+
+def wipe(im, p, soft=70):
+    """efek 'menggambar sendiri': ikon tersingkap dari kiri atas ke kanan bawah."""
+    if p >= 1:
+        return im
+    a = np.array(im)
+    h, w = a.shape[:2]
+    xs = np.arange(w, dtype=np.float32)[None, :] + np.arange(h, dtype=np.float32)[:, None] * 0.35
+    m = np.clip((max(p, 0) * (w + h * 0.35 + soft) - xs) / soft, 0, 1)
+    a[..., 3] = (a[..., 3] * m).astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
+
+def emote(frame, kind, x, y, t, u, col):
+    p = pop((u - 0.35) / 0.3)
+    if p <= 0:
+        return
+    s = max(8, int(140 * p))
+    if kind == "!":
+        def fn(d, k):
+            S = s * k
+            line(d, [(S * 0.5, S * 0.1), (S * 0.5, S * 0.58)], 16 * k, col)
+            d.ellipse((S * 0.5 - 9 * k, S * 0.76 - 9 * k, S * 0.5 + 9 * k, S * 0.76 + 9 * k), fill=col)
+        im = ss(s, s, fn)
+    else:
+        name = {"?": "tanya", "bintang": "bintang", "tetes": "tetes", "hati": "hati"}.get(kind, "bintang")
+        im = make_icon(name, s, t, col, col, 9)
+    frame.alpha_composite(im, (int(x - s / 2), int(y - s / 2 + 8 * math.sin(t * 5))))
+
+
+EMO_POSE = {"kaget": "!", "pikir": "?", "senang": "bintang", "sedih": "tetes", "angkat": "bintang"}
+
+
+def sc_tokoh(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    toko = s.get("tokoh") or []
+    n = len(toko)
+    icon_main = s.get("ikon")
+    size = 640 if n <= 2 else (520 if n <= 4 else 330)
+    if n <= 3:
+        xs = {1: [0.34 if icon_main else 0.5], 2: [0.28, 0.72], 3: [0.2, 0.5, 0.8]}.get(n, [0.5])
+    else:
+        xs = [0.14 + 0.72 * i / max(1, n - 1) for i in range(n)]
+    for i, tk in enumerate(toko):
+        col = (240, 120, 100) if tk.get("warna") == "koral" else ink
+        pose = tk.get("pose", "diam")
+        fig = stickman(size, t + i * 0.7, pose, col, 15 if size > 400 else 11, acc=tk.get("aksesori"), flip=(i == n - 1 and n > 1 and pose in ("tunjuk", "jelaskan")))
+        p = ease((u - i * 0.12) / 0.5)
+        dx = int((1 - p) * (-220 if i % 2 == 0 else 220))
+        px = int(LW * xs[i] - size / 2) + dx
+        py = int(LH * 0.45 - size / 2)
+        frame.alpha_composite(fade(fig, ease((u - i * 0.12) / 0.3)), (px, py))
+        if EMO_POSE.get(pose) and n <= 3:
+            emote(frame, EMO_POSE[pose], LW * xs[i] + size * 0.28, py + size * 0.13, t, u, Y)
+        if tk.get("label") and n <= 3:
+            pill(frame, tk["label"], LW * xs[i] - (30 if i == 0 and n == 2 else 0), LH * 0.215, u - 0.1 - i * 0.15, light, i)
+    if s.get("pembatas") and n >= 2:
+        d = ImageDraw.Draw(frame)
+        for yy in range(int(LH * 0.25), int(LH * 0.62), 38):
+            d.line((LW / 2, yy, LW / 2, yy + 20), fill=(232, 90, 70, 255), width=5)
+    labels = s.get("label") or []
+    for i, lb in enumerate(labels[:3]):
+        pill(frame, lb, LW / 2 if not n else LW * (0.5 + (i - (len(labels) - 1) / 2) * 0.3), LH * (0.16 if not n else 0.14), u - 0.05 - i * 0.15, light, i)
+    if icon_main:
+        pp = pop(u / 0.45)
+        big = 380
+        sz = max(8, int(big * pp))
+        ic = wipe(make_icon(icon_main, sz, t, Y, G if light else WHITE, 17), (u - 0.1) / 0.9)
+        ix, iy = LW * 0.72, LH * 0.40
+        frame.alpha_composite(ic, (int(ix - sz / 2), int(iy - sz / 2)))
+        if s.get("dilarang"):
+            frame.alpha_composite(forbidden(int(sz * 1.15)), (int(ix - sz * 0.575), int(iy - sz * 0.575)))
+    if s.get("ikon2"):
+        sz = max(8, int(220 * pop((u - 0.4) / 0.4)))
+        frame.alpha_composite(make_icon(s["ikon2"], sz, t, G if not light else Y, Y if not light else G, 13), (int(LW * 0.82 - sz / 2), int(LH * 0.24 - sz / 2)))
+
+
+def sc_ikon(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    sz = max(8, int(560 * pop(u / 0.5)))
+    ic = wipe(make_icon(s.get("ikon") or "bintang", sz, t, Y, G if light else WHITE, 18), (u - 0.1) / 1.0)
+    ix, iy = LW * 0.5, LH * 0.40
+    frame.alpha_composite(ic, (int(ix - sz / 2), int(iy - sz / 2)))
+    if s.get("dilarang"):
+        frame.alpha_composite(forbidden(int(sz * 1.15)), (int(ix - sz * 0.575), int(iy - sz * 0.575)))
+    if s.get("ikon2"):
+        z = max(8, int(260 * pop((u - 0.5) / 0.4)))
+        frame.alpha_composite(make_icon(s["ikon2"], z, t, G if not light else Y, Y if not light else G, 14), (int(LW * 0.80 - z / 2), int(LH * 0.20 - z / 2)))
+    for i, lb in enumerate((s.get("label") or [])[:2]):
+        pill(frame, lb, LW / 2, LH * (0.16 + i * 0.08), u - 0.2 - i * 0.2, light, i)
+
+
+def sc_kartu(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    kartu = s.get("kartu") or []
+    n = len(kartu)
+    cw, chh = 450, 170
+    for i, c in enumerate(kartu[:6]):
+        row, col = divmod(i, 2)
+        alone = (i == n - 1 and n % 2 == 1)
+        x = LW / 2 if alone else LW * (0.27 if col == 0 else 0.73)
+        y = LH * 0.14 + row * 230
+        p = pop((u - 0.2 - i * 0.25) / 0.35)
+        if p <= 0:
+            continue
+        cd = Image.new("RGBA", (cw, chh), (0, 0, 0, 0))
+        d = ImageDraw.Draw(cd)
+        d.rounded_rectangle((0, 0, cw - 1, chh - 1), 38, fill=(19, 78, 58, 120) if light else (255, 255, 255, 24))
+        ic = wipe(make_icon(c.get("ikon", "bintang"), 110, t, Y, G if light else WHITE, 9), (u - 0.3 - i * 0.25) / 0.6)
+        cd.alpha_composite(ic, (22, (chh - 110) // 2))
+        if c.get("dilarang"):
+            cd.alpha_composite(fade(forbidden(124), ease((u - 0.9 - i * 0.25) / 0.25)), (15, (chh - 124) // 2))
+        d.text((150, chh / 2), c.get("teks", ""), font=POP(40), fill=(*ink, 255), anchor="lm")
+        cd = cd.resize((max(4, int(cw * p)), max(4, int(chh * p))), Image.LANCZOS)
+        frame.alpha_composite(fade(cd, ease((u - 0.2 - i * 0.25) / 0.2)), (int(x - cd.width / 2), int(y - cd.height / 2)))
+    if s.get("tokoh"):
+        tk = s["tokoh"][0]
+        fig = stickman(520, t, tk.get("pose", "diam"), ink, 13, acc=tk.get("aksesori"))
+        frame.alpha_composite(fade(fig, ease((u - 0.6) / 0.4)), (int(LW / 2 - 260), int(LH * 0.62 - 260)))
+
+
+def sc_angka(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    a = s.get("angka") or {"teks": "", "isi": 0.5}
+    lay = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    lay.alpha_composite(wipe(make_icon(s.get("ikon") or "ulang", 220, t, ink, ink, 14), u / 0.8), (LW // 2 - 110, int(LH * 0.28)))
+    d.text((LW / 2, LH * 0.50), a.get("teks", ""), font=POP(int(130 * pop(u / 0.5)) + 1), fill=(*ink, 255), anchor="mm")
+    bw = LW * 0.7
+    d.rounded_rectangle((LW * 0.15, LH * 0.60, LW * 0.15 + bw, LH * 0.60 + 40), 20, fill=(200, 196, 180, 255) if light else (255, 255, 255, 40))
+    d.rounded_rectangle((LW * 0.15, LH * 0.60, LW * 0.15 + max(40, bw * float(a.get("isi", 0.5)) * ease(u / 1.0)), LH * 0.60 + 40), 20, fill=(*(G if light else Y), 255))
+    frame.alpha_composite(lay)
+    for i, lb in enumerate((s.get("label") or [])[:2]):
+        pill(frame, lb, LW / 2, LH * 0.18, u - 0.2, light, i)
+
+
+def sc_kata(frame, s, u, t, light, sd):
+    """satu kata raksasa: huruf-hurufnya berkumpul dari sekeliling."""
+    ink, Y, G = pal(light)
+    text = (s.get("kata") or s.get("judul") or "").strip().upper()
+    words = text.split()
+    for size in range(250, 60, -10):
+        f = POP(size)
+        lines, cur = [], ""
+        for w in words:
+            nt = (cur + " " + w).strip()
+            if tl(D0, nt, f) > LW * 0.86 and cur:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = nt
+        if cur:
+            lines.append(cur)
+        if len(lines) <= 3 and all(tl(D0, ln, f) <= LW * 0.88 for ln in lines):
+            break
+    lh = size * 1.12
+    y0 = LH * 0.38 - (len(lines) - 1) * lh / 2
+    lay = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    k = 0
+    for li, ln in enumerate(lines):
+        x = LW / 2 - tl(D0, ln, f) / 2
+        for ch in ln:
+            wd = tl(D0, ch, f)
+            p = ease((u - k * 0.045) / 0.55)
+            ang = k * 2.399
+            ox, oy = math.cos(ang) * (1 - p) * 220, math.sin(ang) * (1 - p) * 220
+            d.text((x + wd / 2 + ox, y0 + li * lh + oy), ch, font=f, fill=(*(Y if li == len(lines) - 1 and s.get("kuning", True) else ink), int(255 * p)), anchor="mm")
+            x += wd
+            k += 1
+    ul = ease((u - 0.5) / 0.5)
+    last_w = tl(D0, lines[-1], f) if lines else 0
+    yy = y0 + (len(lines) - 1) * lh + size * 0.58
+    d.rounded_rectangle((LW / 2 - last_w / 2, yy, LW / 2 - last_w / 2 + last_w * ul, yy + 12), 6, fill=(*(G if not light else Y), 255))
+    frame.alpha_composite(lay)
+    for i, lb in enumerate((s.get("label") or [])[:2]):
+        pill(frame, lb, LW / 2, LH * 0.15, u - 0.3 - i * 0.2, light, i)
+
+
+def ui_layer(pw, ph, it, u, light):
+    lay = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    tp, txt = it.get("tipe", "baris"), it.get("teks", "")
+    cols = {"merah": (214, 70, 60), "hijau": (19, 120, 80), "kuning": (245, 201, 69), "putih": (255, 255, 255)}
+    col = cols.get(it.get("warna", "putih"), (255, 255, 255))
+    if tp == "banner":
+        h = 150
+        d.rounded_rectangle((50, 0, pw - 50, h), 30, fill=(*col, 255))
+        d.text((pw / 2, h / 2), txt.upper(), font=POP(34), fill=(16, 20, 35, 255) if it.get("warna") == "kuning" else (255, 255, 255, 255), anchor="mm")
+        return lay.crop((0, 0, pw, h + 10)), h + 30
+    if tp == "spinner":
+        h = 190
+        d.rounded_rectangle((50, 0, pw - 50, h), 30, fill=(255, 255, 255, 255), outline=(220, 220, 215, 255), width=3)
+        cx, cy = 130, h / 2
+        for k in range(10):
+            a = u * 7 + k * 0.6
+            r0, r1 = 34, 50
+            al = int(255 * (k + 1) / 10)
+            d.line((cx + r0 * math.cos(a), cy + r0 * math.sin(a), cx + r1 * math.cos(a), cy + r1 * math.sin(a)), fill=(19, 78, 58, al), width=9)
+        d.text((190, cy), txt, font=POP(32), fill=(40, 45, 55, 255), anchor="lm")
+        return lay.crop((0, 0, pw, h + 10)), h + 30
+    if tp == "peta":
+        h = 340
+        d.rounded_rectangle((50, 0, pw - 50, h), 30, fill=(226, 231, 218, 255))
+        for k in range(4):
+            d.line((50, 40 + k * 80, pw - 50, 20 + k * 90), fill=(255, 255, 255, 255), width=14)
+        d.line((120, h - 50, 260, 160, pw - 110, 70), fill=(60, 120, 230, 255), width=12, joint="curve")
+        by = 60 - 10 * abs(math.sin(u * 4))
+        d.ellipse((pw - 150, by, pw - 100, by + 50), fill=(214, 70, 60, 255))
+        d.ellipse((pw - 134, by + 16, pw - 116, by + 34), fill=(255, 255, 255, 255))
+        if txt:
+            d.rounded_rectangle((70, h - 70, 70 + int(tl(D0, txt, POP(28))) + 40, h - 20), 20, fill=(16, 20, 35, 230))
+            d.text((90, h - 45), txt, font=POP(28), fill=(255, 255, 255, 255), anchor="lm")
+        return lay.crop((0, 0, pw, h + 10)), h + 30
+    h = 130  # notif / baris
+    d.rounded_rectangle((50, 0, pw - 50, h), 28, fill=(255, 255, 255, 255), outline=(220, 220, 215, 255), width=3)
+    off = 40
+    if tp == "notif":
+        d.ellipse((72, 28, 128, 84), fill=(*(col if it.get("warna") not in (None, "putih") else (19, 78, 58)), 255))
+        off = 160
+    d.text((off, h / 2), txt, font=POP(32), fill=(30, 36, 48, 255), anchor="lm")
+    return lay.crop((0, 0, pw, h + 10)), h + 26
+
+
+def sc_hp(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    pw, ph = 560, 1040
+    px, py = LW // 2 - pw // 2, int(LH * 0.42 - ph / 2) + int((1 - ease(u / 0.6)) * 120)
+    im = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, pw - 1, ph - 1), 72, fill=(18, 22, 32, 255), outline=(*ink, 255), width=6)
+    d.rounded_rectangle((22, 22, pw - 23, ph - 23), 54, fill=(244, 241, 232, 255))
+    d.rounded_rectangle((pw / 2 - 70, 34, pw / 2 + 70, 62), 14, fill=(18, 22, 32, 255))
+    y = 110
+    for i, it in enumerate((s.get("layar") or [])[:5]):
+        p = ease((u - 0.5 - i * 0.7) / 0.45)
+        if p <= 0:
+            continue
+        lay, h = ui_layer(pw, ph, it, u, light)
+        sc = 0.94 + 0.06 * p
+        if sc < 1:
+            lay = lay.resize((int(lay.width * sc), int(lay.height * sc)), Image.LANCZOS)
+        im.alpha_composite(fade(lay, p), (int(pw / 2 - lay.width / 2), int(y + (1 - p) * 40)))
+        y += h
+    frame.alpha_composite(fade(im, ease(u / 0.4)), (px, py))
+    for i, lb in enumerate((s.get("label") or [])[:2]):
+        pill(frame, lb, LW * (0.22 + 0.56 * i), LH * 0.10, u - 0.3 - i * 0.3, light, i)
+
+
+def sc_banding(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    for i, (o, col) in enumerate(((s.get("a") or {}, Y), (s.get("b") or {}, (232, 90, 70)))):
+        top = LH * (0.15 + i * 0.27)
+        p = ease((u - 0.3 - i * 0.6) / 0.9)
+        pa = ease((u - 0.2 - i * 0.6) / 0.3)
+        lay = Image.new("RGBA", (LW, 420), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(lay)
+        dd.rounded_rectangle((LW * 0.07, 10, LW * 0.93, 380), 44, fill=(19, 78, 58, 110) if light else (255, 255, 255, 22))
+        dd.text((LW * 0.12, 80), o.get("label", ""), font=POP(46), fill=(*ink, 255), anchor="lm")
+        val = max(0, min(100, float(o.get("nilai", 50))))
+        dd.text((LW * 0.88, 90), f"{int(val * p)}%", font=POP(110), fill=(*col, 255), anchor="rm")
+        bx0, bx1 = LW * 0.12, LW * 0.88
+        dd.rounded_rectangle((bx0, 250, bx1, 310), 30, fill=(200, 196, 180, 255) if light else (255, 255, 255, 40))
+        dd.rounded_rectangle((bx0, 250, bx0 + max(60, (bx1 - bx0) * val / 100 * p), 310), 30, fill=(*col, 255))
+        frame.alpha_composite(fade(lay, pa), (0, int(top) + int((1 - pa) * 40)))
+    pill(frame, "VS", LW / 2, LH * 0.425, u - 0.8, light, 3)
+    for i, lb in enumerate((s.get("label") or [])[:1]):
+        pill(frame, lb, LW / 2, LH * 0.09, u - 0.1, light, i)
+
+
+def sc_centang(frame, s, u, t, light, sd):
+    items = s.get("daftar") or [k.get("teks", "") for k in (s.get("kartu") or [])]
+    n = len(items)
+    cw = int(LW * 0.78)
+    chh = 150 + n * 130
+    ci = card_img(cw, chh, 40).copy()
+    d = ImageDraw.Draw(ci)
+    ox, oy = 40, 40
+    if s.get("judul"):
+        d.text((ox + cw / 2, oy + 70), s["judul"].upper(), font=POP(30), fill=(150, 150, 160, 255), anchor="mm")
+    for i, it in enumerate(items[:6]):
+        yy = oy + 150 + i * 130 + 30
+        p = ease((u - 0.6 - i * 0.8) / 0.4)
+        d.ellipse((ox + 50, yy - 36, ox + 122, yy + 36), outline=(190, 190, 185, 255), width=5)
+        if p > 0:
+            d.ellipse((ox + 50, yy - 36, ox + 122, yy + 36), fill=(118, 150, 104, 255))
+            line(d, [(ox + 68, yy), (ox + 83, yy + 15), (ox + 108, yy - 14)], 8, WHITE)
+        d.text((ox + 150, yy), it, font=POP(40), fill=(27, 35, 64, 255) if p > 0 else (140, 140, 150, 255), anchor="lm")
+    p0 = ease(u / 0.5)
+    frame.alpha_composite(fade(ci, p0), (int(LW / 2 - ci.width / 2), int(LH * 0.40 - ci.height / 2 + (1 - p0) * 60)))
+
+
+def sc_jalan(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    gy = int(LH * 0.52)
+    lay = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.line((LW * 0.06, gy, LW * 0.94, gy), fill=(*ink, 255), width=8)
+    p = ease(min(1.0, u / max(2.2, sd * 0.85)))
+    x = LW * (0.14 + 0.50 * p)
+    for k in range(1, 7):
+        fx = x - 120 * k
+        if fx > LW * 0.08:
+            d.ellipse((fx - 8, gy + 22, fx + 8, gy + 38), fill=(*Y, int(200 / (1 + k * 0.5))))
+    fx, fy = LW * 0.84, gy
+    if p > 0.95:
+        g = 0.5 + 0.5 * math.sin(t * 5)
+        d.ellipse((fx - 120 - 20 * g, fy - 420 - 20 * g, fx + 200 + 20 * g, fy - 200 + 20 * g), fill=(*Y, 46))
+    d.line((fx, fy, fx, fy - 380), fill=(*ink, 255), width=10)
+    d.polygon([(fx, fy - 380), (fx + 150, fy - 330), (fx, fy - 270)], fill=(*Y, 255))
+    frame.alpha_composite(lay)
+    fig = stickman(560, t, "jalan", ink, 14, acc=(s.get("tokoh") or [{}])[0].get("aksesori"))
+    frame.alpha_composite(fade(fig, ease(u / 0.3)), (int(x - 280), int(gy - FEET * 560)))
+    for i, lb in enumerate((s.get("label") or [])[:2]):
+        pill(frame, lb, LW * (0.3 + 0.4 * i), LH * 0.16, u - 0.2 - i * 0.2, light, i)
+
+
+def sc_timbangan(frame, s, u, t, light, sd):
+    ink, Y, G = pal(light)
+    sz = max(8, int(620 * pop(u / 0.5)))
+    frame.alpha_composite(wipe(make_icon("timbangan", sz, t, ink, Y, 18), u / 0.9), (int(LW / 2 - sz / 2), int(LH * 0.38 - sz / 2)))
+    labs = s.get("label") or []
+    for i, lb in enumerate(labs[:2]):
+        pill(frame, lb, LW * (0.25 + 0.5 * i), LH * 0.14, u - 0.5 - i * 0.3, light, i)
+
+
+SC = {"tokoh": sc_tokoh, "ikon": sc_ikon, "kartu": sc_kartu, "angka": sc_angka, "kata": sc_kata, "hp": sc_hp,
+      "banding": sc_banding, "centang": sc_centang, "jalan": sc_jalan, "timbangan": sc_timbangan}
+
+
+def infer_tipe(s):
+    t = s.get("tipe")
+    if t in SC:
+        return t
+    if s.get("kartu"):
+        return "kartu"
+    if s.get("tokoh"):
+        return "tokoh"
+    if s.get("angka"):
+        return "angka"
+    if s.get("kata"):
+        return "kata"
+    return "ikon"
+
+
+def fx_layer(frame, e, u, t, light, sd):
+    if not e:
+        return
+    if e == "kilat":
+        a = max(0.0, 1 - u / 0.4)
+        if a > 0:
+            frame.alpha_composite(Image.new("RGBA", (LW, LH), (255, 255, 255, int(170 * a))))
+        return
+    lay = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    if e == "konfeti":
+        cols = [(245, 201, 69), (61, 220, 132), (232, 90, 70), (255, 255, 255), (120, 160, 255)]
+        for i in range(46):
+            x = ((i * 137) % 1000) / 1000 * LW + 40 * math.sin(u * 3 + i)
+            y = ((u * (320 + (i * 53) % 260) + i * 97) % (LH + 240)) - 120
+            c = cols[i % 5]
+            r = 11 + i % 7
+            ang = u * 6 + i
+            pts = [(x + r * math.cos(ang + k * 1.57), y + r * 0.6 * math.sin(ang + k * 1.57)) for k in range(4)]
+            d.polygon(pts, fill=(*c, 235))
+    elif e == "hujan":
+        for i in range(70):
+            x = ((i * 181) % 1000) / 1000 * LW
+            y = ((u * 1100 + i * 311) % (LH + 200)) - 100
+            d.line((x, y, x - 14, y + 60), fill=(190, 210, 255, 90), width=4)
+    elif e == "percik":
+        for i in range(9):
+            a = i / 9 * 6.283 + u * 0.6
+            r = 360 + 40 * math.sin(u * 2 + i)
+            x, y = LW / 2 + r * math.cos(a), LH * 0.40 + r * 0.8 * math.sin(a)
+            sz = 18 + 10 * (0.5 + 0.5 * math.sin(u * 5 + i * 2))
+            al = int(255 * ease(u / 0.4) * (0.5 + 0.5 * math.sin(u * 4 + i)))
+            d.polygon([(x, y - sz), (x + sz * 0.3, y - sz * 0.3), (x + sz, y), (x + sz * 0.3, y + sz * 0.3), (x, y + sz), (x - sz * 0.3, y + sz * 0.3), (x - sz, y), (x - sz * 0.3, y - sz * 0.3)], fill=(255, 226, 120, al))
+    frame.alpha_composite(lay)
+
+
+def stick_sub(plan, si, t, frame):
+    s = plan["adegan"][si]
+    kind = s.get("latar", "hijau")
+    light = STICK_BG.get(kind, STICK_BG["hijau"])[2]
+    _, Y, _ = pal(light)
+    st = dict(stick=True, fs=50, font=POP, emph=POP, emph_font=True, col=((120, 132, 125) if light else WHITE), em_col=Y,
+              underline=True, maxw=4, cy=LH * 0.79)
+    subtitle(frame, plan["kalimat"], t, st)
+
+
+def stick_scene(plan, si, t, sub=True):
+    scenes = plan["adegan"]
     s = scenes[si]
     kind = s.get("latar", "hijau")
     kind = kind if kind in STICK_BG else "hijau"
     light = STICK_BG[kind][2]
     frame = bg_get(kind).copy()
-    u = t - s["start"]
-    ink = (19, 78, 58) if light else WHITE
-    Y, G = ((184, 134, 11), (19, 78, 58)) if light else (G_YEL, G_GREEN)
+    u = max(0.0, t - s["start"])
+    nxt = scenes[si + 1]["start"] if si + 1 < len(scenes) else plan["durasi"]
+    sd = max(1.0, nxt - s["start"])
+    add_glow(frame, t, light)
     if s.get("puncak"):
         frame.alpha_composite(rays(1500, t, (255, 230, 140) if not light else (200, 150, 20)), (LW // 2 - 750, int(LH * 0.40) - 750))
-    kartu = s.get("kartu") or []
-    toko = s.get("tokoh") or []
-    labels = s.get("label") or []
-    if kartu:
-        n = len(kartu)
-        cw, chh = 450, 170
-        for i, c in enumerate(kartu[:6]):
-            row, col = divmod(i, 2)
-            alone = (i == n - 1 and n % 2 == 1)
-            x = LW / 2 if alone else LW * (0.27 if col == 0 else 0.73)
-            y = LH * 0.12 + row * 215
-            p = pop((u - 0.2 - i * 0.25) / 0.35)
-            if p <= 0:
-                continue
-            cd = Image.new("RGBA", (cw, chh), (0, 0, 0, 0))
-            d = ImageDraw.Draw(cd)
-            d.rounded_rectangle((0, 0, cw - 1, chh - 1), 38, fill=(19, 78, 58, 120) if light else (255, 255, 255, 24))
-            ic = make_icon(c.get("ikon", "bintang"), 110, t, Y, G if light else WHITE, 9)
-            cd.alpha_composite(ic, (22, (chh - 110) // 2))
-            if c.get("dilarang"):
-                cd.alpha_composite(forbidden(124), (15, (chh - 124) // 2))
-            d.text((150, chh / 2), c.get("teks", ""), font=POP(40), fill=(*ink, 255), anchor="lm")
-            cd = cd.resize((max(4, int(cw * p)), max(4, int(chh * p))), Image.LANCZOS)
-            frame.alpha_composite(fade(cd, ease((u - 0.2 - i * 0.25) / 0.2)), (int(x - cd.width / 2), int(y - cd.height / 2)))
-    else:
-        n = len(toko)
-        icon_main = s.get("ikon")
-        if n:
-            size = 640 if n <= 2 else (520 if n <= 4 else 330)
-            if n <= 3:
-                xs = {1: [0.34 if icon_main else 0.5], 2: [0.28, 0.72], 3: [0.2, 0.5, 0.8]}[n]
-            else:
-                xs = [0.14 + 0.72 * i / max(1, n - 1) for i in range(n)]
-            for i, tk in enumerate(toko):
-                col = (240, 120, 100) if tk.get("warna") == "koral" else ink
-                fig = stickman(size, t + i * 0.7, tk.get("pose", "diam"), col, 15 if size > 400 else 11)
-                dy = int((1 - ease((u - i * 0.12) / 0.5)) * 70)
-                px = int(LW * xs[i] - size / 2)
-                py = int(LH * 0.45 - size / 2) + dy
-                frame.alpha_composite(fade(fig, ease((u - i * 0.12) / 0.3)), (px, py))
-                if tk.get("label") and n <= 3:
-                    pill(frame, tk["label"], LW * xs[i] - (30 if i == 0 and n == 2 else 0), LH * 0.215, u - 0.1 - i * 0.15, light, i)
-            if s.get("pembatas") and n >= 2:
-                for yy in range(int(LH * 0.25), int(LH * 0.62), 38):
-                    ImageDraw.Draw(frame).line((LW / 2, yy, LW / 2, yy + 20), fill=(232, 90, 70, 255), width=5)
-        for i, lb in enumerate(labels[:3]):
-            pill(frame, lb, LW / 2 if not n else LW * (0.5 + (i - (len(labels) - 1) / 2) * 0.3), LH * (0.16 if not n else 0.14), u - 0.05 - i * 0.15, light, i)
-        if icon_main:
-            pp = pop(u / 0.45)
-            big = 520 if not n else 380
-            size = max(8, int(big * pp))
-            ic = make_icon(icon_main, size, t, Y, G if light else WHITE, 17)
-            ix, iy = (LW * 0.5, LH * 0.40) if not n else (LW * 0.72, LH * 0.40)
-            frame.alpha_composite(ic, (int(ix - size / 2), int(iy - size / 2)))
-            if s.get("dilarang"):
-                frame.alpha_composite(forbidden(int(size * 1.15)), (int(ix - size * 0.575), int(iy - size * 0.575)))
-        if s.get("ikon2"):
-            size = max(8, int(220 * pop((u - 0.4) / 0.4)))
-            ic = make_icon(s["ikon2"], size, t, G if not light else Y, Y if not light else G, 13)
-            frame.alpha_composite(ic, (int(LW * 0.82 - size / 2), int(LH * 0.24 - size / 2)))
-        if s.get("angka"):
-            a = s["angka"]
-            d = ImageDraw.Draw(frame)
-            ic = make_icon("ulang", 220, t, ink, ink, 14)
-            frame.alpha_composite(ic, (LW // 2 - 110, int(LH * 0.30)))
-            d.text((LW / 2, LH * 0.52), a.get("teks", ""), font=POP(130), fill=(*ink, 255), anchor="mm")
-            bw = LW * 0.7
-            d.rounded_rectangle((LW * 0.15, LH * 0.60, LW * 0.15 + bw, LH * 0.60 + 40), 20, fill=(200, 196, 180, 255) if light else (255, 255, 255, 40))
-            d.rounded_rectangle((LW * 0.15, LH * 0.60, LW * 0.15 + bw * float(a.get("isi", 0.5)) * ease(u / 1.0), LH * 0.60 + 40), 20, fill=(*(G if light else Y), 255))
-    st = dict(stick=True, fs=50, font=POP, emph=POP, emph_font=True, col=((120, 132, 125) if light else WHITE), em_col=Y,
-              underline=True, maxw=4, cy=LH * 0.79)
-    subtitle(frame, K, t, st)
+    SC[infer_tipe(s)](frame, s, u, t, light, sd)
+    fx_layer(frame, s.get("efek"), u, t, light, sd)
+    prog = min(1.0, u / sd)
+    z = 1.0 + 0.06 * prog if si % 2 == 0 else 1.06 - 0.06 * prog
+    cx = cy = None
+    if s.get("efek") == "getar" and u < 0.6:
+        k = 1 - u / 0.6
+        z = max(z, 1.05)
+        cx, cy = LW / 2 + 22 * k * math.sin(u * 75), LH * 0.46 + 16 * k * math.cos(u * 63)
+    frame = cam(frame, z, cx, cy)
+    if sub:
+        stick_sub(plan, si, t, frame)
     return frame
 
 
-def stick_close(plan, t, tt):
-    frame = bg_get("hijau").copy()
-    layer = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    italic(layer, plan.get("penutup", ""), LW / 2, LH * 0.42, 74, (244, 241, 232, 255))
-    d = ImageDraw.Draw(layer)
-    d.line((LW * 0.38, LH * 0.52, LW * 0.62, LH * 0.52), fill=(*G_GOLD, 255), width=4)
-    d.text((LW / 2, LH * 0.58), "ANK", font=POP(70), fill=(*G_GOLD, 255), anchor="mm")
-    spaced(d, "DESIGN GRAPHIC", LW / 2, LH * 0.62, POP(26), (*G_GOLD, 255), 8)
-    frame.alpha_composite(fade(layer, ease(tt / 0.6)))
-    return frame
-
-
-def italic(frame, text, cx, cy, size, col, maxw=LW * 0.84):
-    f = SERIF_I(size)
+def _wrap_lines(text, f, maxw):
     words, lines, cur = text.split(), [], ""
     for w in words:
         nt = (cur + " " + w).strip()
@@ -646,33 +1119,46 @@ def italic(frame, text, cx, cy, size, col, maxw=LW * 0.84):
             cur = nt
     if cur:
         lines.append(cur)
+    return lines
+
+
+def italic(frame, text, cx, cy, size, col, maxw=LW * 0.84):
+    f = SERIF_I(size)
+    lines = _wrap_lines(text, f, maxw)
     lh = int(size * 1.35)
     y0 = cy - (len(lines) - 1) * lh / 2
     d = ImageDraw.Draw(frame)
     for i, ln in enumerate(lines):
         d.text((cx, y0 + i * lh), ln, font=f, fill=col, anchor="mm")
+    return len(lines) * lh
+
+
+def stick_close(plan, t, tt):
+    frame = bg_get("hijau").copy()
+    layer = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+    penutup = plan.get("penutup", "")
+    size = 74
+    lines = _wrap_lines(penutup, SERIF_I(size), LW * 0.84) if penutup else []
+    while len(lines) > 3 and size > 46:
+        size -= 4
+        lines = _wrap_lines(penutup, SERIF_I(size), LW * 0.84)
+    lh = int(size * 1.35)
+    quote_h = len(lines) * lh
+    quote_cy = LH * 0.36
+    if penutup:
+        italic(layer, penutup, LW / 2, quote_cy, size, (244, 241, 232, 255))
+    div_y = max(LH * 0.50, quote_cy + quote_h / 2 + 48)
+    ank_y = min(LH * 0.72, div_y + 110)
+    tag_y = min(LH * 0.77, ank_y + 72)
+    d = ImageDraw.Draw(layer)
+    d.line((LW * 0.38, div_y, LW * 0.62, div_y), fill=(*G_GOLD, 255), width=4)
+    d.text((LW / 2, ank_y), "ANK", font=POP(70), fill=(*G_GOLD, 255), anchor="mm")
+    spaced(d, "DESIGN GRAPHIC", LW / 2, tag_y, POP(26), (*G_GOLD, 255), 8)
+    frame.alpha_composite(fade(layer, ease(tt / 0.6)))
+    return frame
 
 
 # ---------------------------------------------------------------- ELEGAN (malam navy / krem, serif)
-_card = {}
-GOLD_N, GOLD_C = (227, 192, 113), (183, 115, 46)
-
-
-def card_img(w, h, r=30):
-    k = (w, h, r)
-    if k in _card:
-        return _card[k]
-    from PIL import ImageFilter
-    pad = 40
-    im = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + 14, pad + w, pad + h + 14), r, fill=(40, 30, 20, 75))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
-    ImageDraw.Draw(im).rounded_rectangle((pad, pad, pad + w, pad + h), r, fill=(255, 252, 244, 255))
-    _card[k] = im
-    return im
-
-
 def rich(d_or_im, segs, cx, cy, size, col, em_col, bold="Bold"):
     """segs: teks dengan *kata* untuk huruf miring emas. Tanda baca yang menempel ikut satu kata."""
     words, cur, em = [], [], False
@@ -729,8 +1215,8 @@ def status_dot(d, x, y, kind):
         line(d, [(x - 10, y), (x - 3, y + 8), (x + 10, y - 8)], 5, WHITE)
 
 
-def eleg_scene(plan, si, t):
-    scenes, K = plan["adegan"], plan["kalimat"]
+def eleg_scene(plan, si, t, sub=True):
+    scenes = plan["adegan"]
     s = scenes[si]
     kind = s.get("latar", "malam")
     kind = kind if kind in ("malam", "krem", "senja") else "malam"
@@ -758,6 +1244,22 @@ def eleg_scene(plan, si, t):
         hh = rich(ImageDraw.Draw(lay), judul, LW / 2, 210, 68, ink, em)
         frame.alpha_composite(fade(lay, a_), (0, int(LH * 0.2 - 210 + (1 - a_) * 20)))
         tbottom = LH * 0.2 + hh / 2
+    if tipe == "kata":
+        txt = (s.get("kata") or "").replace("*", "")
+        size = 170
+        fk = SERIF(size, "Bold")
+        while tl(D0, txt, fk) > LW * 0.86 and size > 70:
+            size -= 8
+            fk = SERIF(size, "Bold")
+        lay = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(lay)
+        x = LW / 2 - tl(D0, txt, fk) / 2
+        for k_, ch in enumerate(txt):
+            wd = tl(D0, ch, fk)
+            p = ease((u - k_ * 0.05) / 0.6)
+            dd.text((x + wd / 2, LH * 0.40 + (1 - p) * 40), ch, font=fk, fill=(*em, int(255 * p)), anchor="mm")
+            x += wd
+        frame.alpha_composite(lay)
     kartu = s.get("kartu") or []
     if tipe in ("kartu", "pesan") and kartu:
         cw, chh, gap = int(LW * 0.7), 120, 48
@@ -841,13 +1343,52 @@ def eleg_scene(plan, si, t):
         r = int(120 * p)
         d.ellipse((LW / 2 - r, LH * 0.46 - r, LW / 2 + r, LH * 0.46 + r), outline=(*GOLD_N, 255), width=5)
         d.text((LW / 2, LH * 0.46), "?", font=SERIF(int(150 * p) + 1, "Bold"), fill=(*GOLD_N, 255), anchor="mm")
+    if sub:
+        eleg_sub(plan, si, t, frame)
+    return frame
+
+
+def eleg_sub(plan, si, t, frame):
+    s = plan["adegan"][si]
+    kind = s.get("latar", "malam")
+    kind = kind if kind in ("malam", "krem", "senja") else "malam"
+    dark = kind == "malam"
     st = dict(stick=False, fs=56, font=lambda s_: SERIF(s_, "Regular"), emph=lambda s_: SERIF_I(s_), emph_font=True,
-              col=ink, em_col=em, underline=False, maxw=6, cy=LH * 0.79)
+              col=(245, 243, 235) if dark else (27, 35, 64), em_col=GOLD_N if dark else GOLD_C, underline=False, maxw=6, cy=LH * 0.79)
     if kind == "senja":
         st["col"] = (255, 255, 255)
         st["em_col"] = (255, 232, 160)
-    subtitle(frame, K, t, st)
-    return frame
+    subtitle(frame, plan["kalimat"], t, st)
+
+
+_SG = None
+
+
+def transition(prev, cur, p, kind):
+    p = min(1.0, max(0.0, p))
+    e = ease(p)
+    if kind == "geser":
+        out = Image.new("RGBA", (LW, LH))
+        off = int(e * LW)
+        out.paste(prev, (-off, 0))
+        out.paste(cur, (LW - off, 0))
+        return out
+    if kind == "zoom":
+        z = 1.25 - 0.25 * e
+        w, h = int(LW / z), int(LH / z)
+        c = cur.crop(((LW - w) // 2, (LH - h) // 2, (LW - w) // 2 + w, (LH - h) // 2 + h)).resize((LW, LH), Image.BILINEAR)
+        return Image.blend(prev, c, e)
+    if kind == "sapu":
+        global _SG
+        if _SG is None:
+            yy, xx = np.mgrid[0:LH, 0:LW].astype(np.float32)
+            _SG = (xx * 0.6 + yy * 0.4) / (LW * 0.6 + LH * 0.4)
+        thr = e * 1.25 - 0.12
+        m = np.clip((thr - _SG) / 0.06, 0, 1)[..., None]
+        edge = np.clip(1 - np.abs(thr - _SG) / 0.035, 0, 1)[..., None] * 90
+        a = np.array(prev.convert("RGB"), np.float32) * (1 - m) + np.array(cur.convert("RGB"), np.float32) * m + edge
+        return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    return Image.blend(prev, cur, e)
 
 
 # ---------------------------------------------------------------- pemutar
@@ -857,46 +1398,86 @@ def start_encoder(args, total):
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{LW}x{LH}", "-r", str(FPS), "-i", "-", "-i", args.audio,
            "-vf", f"scale={W}:{H}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", f"{total:.2f}", "-movflags", "+faststart", args.out]
-    return subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    return subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+
+
+def _close_encoder(enc):
+    if not enc:
+        return
+    if enc.stdin and not enc.stdin.closed:
+        try:
+            enc.stdin.close()
+        except OSError:
+            pass
+    err = ""
+    if enc.stderr:
+        try:
+            err = enc.stderr.read().decode("utf-8", errors="replace").strip()
+            enc.stderr.close()
+        except OSError:
+            pass
+    rc = enc.wait()
+    if rc != 0:
+        sys.exit(f"ffmpeg gagal menyusun video{': ' + err if err else ''}")
+
+
+def validate_plan(plan):
+    if not isinstance(plan, dict):
+        sys.exit("plan.json harus berupa objek JSON")
+    scenes = plan.get("adegan")
+    if not isinstance(scenes, list) or not scenes:
+        sys.exit("plan.json tidak memiliki adegan yang valid")
+    dur = plan.get("durasi")
+    if not isinstance(dur, (int, float)) or dur <= 0:
+        sys.exit("plan.json memiliki durasi tidak valid")
+    if not isinstance(plan.get("kalimat"), list):
+        sys.exit("plan.json tidak memiliki daftar kalimat yang valid")
 
 
 def run(plan, args, skill):
+    validate_plan(plan)
     scenes = plan["adegan"]
-    dur = plan["durasi"]
+    dur = float(plan["durasi"])
     tail = 3.0 if skill == "stickman" else 1.2
     total = dur + tail
     N = int(total * FPS)
     pick = stick_scene if skill == "stickman" else eleg_scene
     stills = args.still
     enc = None if stills else start_encoder(args, total)
-    for fi in range(N):
-        t = fi / FPS
-        if stills and fi not in stills:
-            continue
-        if skill == "stickman" and t > dur + 0.3:
-            frame = stick_close(plan, t, t - dur - 0.3)
-        else:
-            si = 0
-            for i, s in enumerate(scenes):
-                if t >= s["start"]:
-                    si = i
-            frame = pick(plan, si, min(t, dur + 0.3))
-            u = t - scenes[si]["start"]
-            if si > 0 and u < 0.4:
-                prev = pick(plan, si - 1, t)
-                frame = Image.blend(prev, frame, ease(u / 0.4))
-        d = ImageDraw.Draw(frame)
-        d.rectangle((0, LH - 10, int(LW * min(1, t / total)), LH), fill=(*(G_YEL if skill == "stickman" else GOLD_N), 255))
-        if stills:
-            frame.convert("RGB").save(os.path.join(stills_dir(args), f"f{fi:05d}.png"))
-        else:
-            enc.stdin.write(frame.convert("RGB").tobytes())
-            if fi % 90 == 0:
-                print(f"frame {fi}/{N}", flush=True)
-    if enc:
-        enc.stdin.close()
-        if enc.wait() != 0:
-            sys.exit("ffmpeg gagal menyusun video")
+    try:
+        for fi in range(N):
+            t = fi / FPS
+            if stills and fi not in stills:
+                continue
+            if skill == "stickman" and t > dur + 0.3:
+                frame = stick_close(plan, t, t - dur - 0.3)
+            else:
+                si = 0
+                for i, s in enumerate(scenes):
+                    if t >= s["start"]:
+                        si = i
+                tt_ = min(t, dur + 0.3)
+                u = t - scenes[si]["start"]
+                if si > 0 and u < 0.5:
+                    prev = pick(plan, si - 1, t, sub=False)
+                    cur_ = pick(plan, si, tt_, sub=False)
+                    frame = transition(prev, cur_, u / 0.5, scenes[si].get("transisi") or ["sapu", "geser", "zoom", "fade"][si % 4])
+                    (stick_sub if skill == "stickman" else eleg_sub)(plan, si, tt_, frame)
+                else:
+                    frame = pick(plan, si, tt_)
+            d = ImageDraw.Draw(frame)
+            d.rectangle((0, LH - 10, int(LW * min(1, t / total)), LH), fill=(*(G_YEL if skill == "stickman" else GOLD_N), 255))
+            if stills:
+                frame.convert("RGB").save(os.path.join(stills_dir(args), f"f{fi:05d}.png"))
+            else:
+                try:
+                    enc.stdin.write(frame.convert("RGB").tobytes())
+                except (BrokenPipeError, OSError):
+                    break
+                if fi % 90 == 0:
+                    print(f"frame {fi}/{N}", flush=True)
+    finally:
+        _close_encoder(enc)
 
 
 def stills_dir(args):
@@ -917,7 +1498,8 @@ def main():
     a = ap.parse_args()
     if not a.still and not a.audio:
         ap.error("--audio wajib")
-    plan = json.load(open(a.plan, encoding="utf-8"))
+    with open(a.plan, encoding="utf-8") as f:
+        plan = json.load(f)
     run(plan, a, a.skill)
     print("Selesai:", a.out if not a.still else a.stills_dir)
 
