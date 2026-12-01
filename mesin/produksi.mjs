@@ -6,6 +6,8 @@ import { spawnSync } from "node:child_process";
 
 const tahap = process.argv[2];
 const K = process.env.GEMINI_API_KEY;
+const G = process.env.GROK_API_KEY;
+const M_GROK = process.env.GROK_MODEL || "grok-3-mini";
 const H = "hasil";
 const SKILL = (process.env.SKILL || "stickman").toLowerCase();
 const MENIT = Math.max(1, Math.min(10, Math.round(+process.env.MENIT || 1)));
@@ -53,11 +55,14 @@ const durasiFile = (f) => parseFloat(wajib("ffprobe", ["-v", "error", "-show_ent
 // ---------------------------------------------------------------- Gemini
 
 async function gem(model, body, ulang = 5) {
-  for (let i = 1; i <= ulang; i++) {
-    let r;
+  const khususSuara = model.toLowerCase().includes("tts");
 
+  // 1. COBA GEMINI TERLEBIH DAHULU
+  let gagalGemini;
+
+  for (let i = 1; i <= ulang; i++) {
     try {
-      r = await fetch(
+      const r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           method: "POST",
@@ -68,59 +73,150 @@ async function gem(model, body, ulang = 5) {
           body: JSON.stringify(body)
         }
       );
-    } catch (e) {
-      if (i === ulang) {
-        throw new Error(`Koneksi Gemini gagal: ${e.message}`);
+
+      if (r.ok) {
+        console.log(`AI aktif: Gemini (${model})`);
+        return await r.json();
       }
 
-      const wait = Math.min(15 * i, 60);
-      console.log(`Koneksi gagal. Mencoba lagi dalam ${wait} detik.`);
-      await tunggu(wait);
-      continue;
+      const t = await r.text();
+
+      if (r.status === 404) {
+        throw new Error(`Model Gemini ${model} tidak ditemukan: ${t.slice(0, 250)}`);
+      }
+
+      if (
+        r.status === 429 &&
+        /exceeded.*quota|quota.*exceeded/i.test(t)
+      ) {
+        throw new Error(`Kuota Gemini habis: ${t.slice(0, 250)}`);
+      }
+
+      if ([429, 500, 503].includes(r.status) && i < ulang) {
+        const m = t.match(/"retryDelay"\s*:\s*"(\d+)s?"/);
+        const wait = m ? Math.max(5, +m[1]) : Math.min(20 * i, 60);
+
+        console.log(
+          `Gemini gagal ${r.status}. Percobaan ${i}/${ulang}. Menunggu ${wait} detik.`
+        );
+
+        await tunggu(wait);
+        continue;
+      }
+
+      throw new Error(`Gemini gagal ${r.status}: ${t.slice(0, 400)}`);
+
+    } catch (e) {
+      gagalGemini = e;
+
+      if (i < ulang && !/Kuota Gemini habis|Model Gemini .* tidak ditemukan/.test(e.message)) {
+        const wait = Math.min(10 * i, 30);
+        console.log(`Gangguan Gemini: ${e.message.slice(0, 150)}`);
+        console.log(`Mencoba lagi dalam ${wait} detik.`);
+        await tunggu(wait);
+        continue;
+      }
+
+      break;
     }
+  }
 
-    if (r.ok) return r.json();
+  // TTS hanya didukung Gemini dalam kode ini.
+  if (khususSuara) {
+    throw new Error(`Gemini TTS gagal. Grok tidak digunakan untuk suara. Detail: ${gagalGemini?.message || "Tidak diketahui"}`);
+  }
 
-    const t = await r.text();
+  // 2. JIKA GEMINI GAGAL, PINDAH KE GROK
+  console.log("==================================");
+  console.log("GEMINI GAGAL. MENGALIHKAN KE GROK...");
+  console.log("==================================");
 
-    // Kuota benar-benar habis: jangan mengulang model yang sama.
-    if (
-      r.status === 429 &&
-      /exceeded.*quota|quota.*exceeded/i.test(t)
-    ) {
-      throw new Error(
-        `KUOTA HABIS pada model ${model}. Gunakan model cadangan atau tunggu kuota tersedia.`
-      );
-    }
-
-    // Model tidak tersedia.
-    if (r.status === 404) {
-      throw new Error(
-        `Model ${model} tidak ditemukan. Periksa nama model di Variables.`
-      );
-    }
-
-    // Coba ulang hanya untuk gangguan sementara.
-    if ([429, 500, 503].includes(r.status) && i < ulang) {
-      const m = t.match(/"retryDelay"\s*:\s*"(\d+)s?"/);
-      const wait = m ? Math.max(5, +m[1]) : Math.min(20 * i, 120);
-
-      console.log(
-        `${model} membalas ${r.status}. Menunggu ${wait} detik (${i}/${ulang}).`
-      );
-
-      await tunggu(wait);
-      continue;
-    }
-
+  if (!G) {
     throw new Error(
-      `${model} gagal ${r.status}: ${t.slice(0, 500)}`
+      `Gemini gagal dan GROK_API_KEY belum tersedia. Detail Gemini: ${gagalGemini?.message || "Tidak diketahui"}`
     );
   }
 
-  throw new Error(`Model ${model} gagal setelah ${ulang} percobaan.`);
-}
+  try {
+    const isi = (body.contents || [])
+      .flatMap((c) => c.parts || [])
+      .map((p) => p.text || "")
+      .filter(Boolean)
+      .join("\n");
 
+    if (!isi) {
+      throw new Error("Isi permintaan tidak ditemukan untuk dikirim ke Grok.");
+    }
+
+    const pesan = [];
+
+    // Grok tidak otomatis mewarisi Google Search grounding Gemini.
+    if (body.tools?.some((x) => x.google_search)) {
+      pesan.push({
+        role: "system",
+        content: "Pencarian web Google dari Gemini tidak tersedia pada permintaan ini. Jangan mengaku telah melakukan pencarian web. Jangan mengarang sumber, tautan, angka, atau kutipan."
+      });
+    }
+
+    pesan.push({
+      role: "user",
+      content: isi
+    });
+
+    const payload = {
+      model: M_GROK,
+      messages: pesan,
+      temperature: body.generationConfig?.temperature ?? 0.7
+    };
+
+    if (body.generationConfig?.responseMimeType === "application/json") {
+      payload.response_format = { type: "json_object" };
+    }
+
+    const r = await fetch(
+      "https://api.x.ai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${G}`
+        },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const t = await r.text();
+
+    if (!r.ok) {
+      throw new Error(`Grok gagal ${r.status}: ${t.slice(0, 500)}`);
+    }
+
+    const data = JSON.parse(t);
+    const hasil = data.choices?.[0]?.message?.content;
+
+    if (!hasil) {
+      throw new Error("Grok tidak mengembalikan teks.");
+    }
+
+    console.log(`AI CADANGAN AKTIF: Grok (${M_GROK})`);
+
+    // Ubah hasil Grok ke bentuk respons yang dikenali kode ANK STUDIO.
+    return {
+      candidates: [
+        {
+          content: {
+            parts: [{ text: hasil }]
+          }
+        }
+      ]
+    };
+
+  } catch (e) {
+    throw new Error(
+      `GEMINI DAN GROK SAMA-SAMA GAGAL.\nGemini: ${gagalGemini?.message || "Tidak diketahui"}\nGrok: ${e.message}`
+    );
+  }
+}
 const bagian = (r) => r.candidates?.[0]?.content?.parts ?? [];
 const teksDari = (r) => bagian(r).map((x) => x.text ?? "").join("");
 async function json(prompt, ulang = 3) {
