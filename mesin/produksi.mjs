@@ -1,7 +1,7 @@
 // ANK STUDIO · mesin/produksi.mjs
 // Dijalankan GitHub Actions: node mesin/produksi.mjs <tahap>
 // Tahap: riset, naskah, suara, render, paket, cek
-import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync, statSync, copyFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const tahap = process.argv[2];
@@ -18,13 +18,20 @@ const KATEGORI = {
   elegan: ["Filosofi hidup yang menenangkan", "Kisah hikmah dan akhlak", "Psikologi sehari-hari", "Sejarah dan peradaban Islam", "Renungan dari alam dan sains", "Refleksi diri"],
   episodes: ["Bercanda ada batasnya", "Kejujuran dan amanah", "Menghargai tetangga dan sesama", "Disiplin dan tanggung jawab", "Sabar dan mengalah", "Gotong royong di kampung"],
 }[SKILL] || [];
-const ICONS = ["segitiga", "ulang", "dadu", "perisai", "centang_kotak", "pancing", "rumah", "hati", "buku", "jam", "uang", "centang", "silang", "lampu", "matahari", "bulan", "hp", "panah", "bintang", "tanya", "timbangan", "tetes", "kunci", "api"];
-const POSES = ["diam", "tunjuk", "angkat", "senang", "kaget", "pikir", "sedih", "lari", "jelaskan"];
+const ICONS = ["grafik_naik", "grafik_turun", "gembok", "kalender", "kopi", "roket", "pohon", "petir", "jempol", "bendera", "chat", "mata", "mobil", "mic", "orang", "hati_patah", "segitiga", "ulang", "dadu", "perisai", "centang_kotak", "pancing", "rumah", "hati", "buku", "jam", "uang", "centang", "silang", "lampu", "matahari", "bulan", "hp", "panah", "bintang", "tanya", "timbangan", "tetes", "kunci", "api"];
+const POSES = ["diam", "tunjuk", "angkat", "senang", "kaget", "pikir", "sedih", "lari", "jelaskan", "jalan", "lompat"];
+const TIPE_S = ["tokoh", "ikon", "kartu", "angka", "kata", "hp", "banding", "centang", "jalan", "timbangan"];
+const EFEK = ["kilat", "getar", "konfeti", "hujan", "percik"];
+const AKS = ["topi", "kacamata", "dasi", "tas", "rambut"];
+const TRANSISI = ["sapu", "geser", "zoom", "fade"];
 
 if (!["stickman", "elegan", "episodes"].includes(SKILL)) { console.error("SKILL tidak dikenal: " + SKILL); process.exit(1); }
 if (!K) { console.error("GEMINI_API_KEY belum ada di Settings → Secrets → Actions"); process.exit(1); }
 
-const baca = (f) => JSON.parse(readFileSync(f, "utf8"));
+const baca = (f) => {
+  if (!existsSync(f)) throw new Error(`Berkas tidak ditemukan: ${f}`);
+  return JSON.parse(readFileSync(f, "utf8"));
+};
 const tulis = (f, d) => writeFileSync(f, typeof d === "string" ? d : JSON.stringify(d, null, 2));
 const ringkas = (t) => process.env.GITHUB_STEP_SUMMARY && appendFileSync(process.env.GITHUB_STEP_SUMMARY, t + "\n");
 const tunggu = (s) => new Promise((r) => setTimeout(r, s * 1000));
@@ -34,8 +41,7 @@ const str = (v) => (v == null ? "" : String(v).trim());
 mkdirSync(H + "/paket", { recursive: true });
 
 function sh(cmd, args, opt = {}) {
-  const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28, ...opt });
-  return r;
+  return spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28, ...opt });
 }
 function wajib(cmd, args, opt) {
   const r = sh(cmd, args, opt);
@@ -117,40 +123,64 @@ async function riset() {
 // ---------------------------------------------------------------- 2. NASKAH
 const aturanBahasa = `Bahasa Indonesia santai namun baku-ringan, kalimat pendek (maksimal 18 kata), enak diucapkan, tanpa emoji, tanpa tanda kurung, tanpa singkatan sulit. Jangan mengarang angka, tanggal, atau kutipan di luar fakta.`;
 
-const skemaStick = `Format JSON: {"adegan":[{"kalimat":["..."],"latar":"hijau|ungu|merah|hitam|krem","tokoh":[{"pose":"${POSES.join("|")}","warna":"putih|koral","label":"DULU|SEKARANG|NANTI atau label singkat"}],"label":["pil teks singkat"],"ikon":"${ICONS.join("|")}","ikon2":"...","dilarang":false,"kartu":[{"ikon":"...","teks":"satu kata","dilarang":false}],"pembatas":false,"angka":{"teks":"2×","isi":0.55},"puncak":false,"ikon_kata":[{"kata":"satu kata di kalimat","ikon":"..."}],"kunci":["kata penting"]}]}
-Aturan visual STICKMAN: latar hijau paling sering, selingi ungu/merah/hitam, krem untuk momen tenang; satu adegan = 1-3 kalimat dan satu ide visual. Pakai tokoh stickman (1-3, boleh banyak untuk "orang sekitar" dengan warna koral). Perbandingan masa lalu/sekarang/nanti: dua tokoh + label DULU/SEKARANG/NANTI + "pembatas":true. Daftar hal: pakai "kartu" (maks 5) dengan "dilarang":true untuk yang dihindari. Ikon besar untuk satu konsep (segitiga=bahaya, ulang=kebiasaan berulang, dadu=judi/untung-untungan, perisai=perlindungan, hati=perasaan). "ikon_kata" mengganti SATU kata benda/kata kerja di kalimat dengan ikon pada subtitle (tulis kata persis seperti di kalimat). "kunci" = 1-2 kata yang digarisbawahi kuning. "puncak":true hanya untuk 1 momen terpenting.`;
+const skemaStick = `Format JSON: {"adegan":[{"tipe":"${TIPE_S.join("|")}","kalimat":["..."],"latar":"hijau|ungu|merah|hitam|krem|biru","efek":"${EFEK.join("|")} atau kosong","transisi":"${TRANSISI.join("|")}","tokoh":[{"pose":"${POSES.join("|")}","warna":"putih|koral","label":"DULU|SEKARANG|NANTI atau label singkat","aksesori":["${AKS.join("|")}"]}],"label":["pil teks singkat"],"ikon":"${ICONS.join("|")}","ikon2":"...","dilarang":false,"kartu":[{"ikon":"...","teks":"satu kata","dilarang":false}],"kata":"KATA RAKSASA","layar":[{"tipe":"banner|notif|baris|spinner|peta","teks":"...","warna":"merah|hijau|kuning|putih"}],"a":{"label":"...","nilai":30},"b":{"label":"...","nilai":85},"judul":"judul kartu centang","daftar":["butir centang"],"pembatas":false,"angka":{"teks":"2×","isi":0.55},"puncak":false,"ikon_kata":[{"kata":"satu kata di kalimat","ikon":"..."}],"kunci":["kata penting"]}]}
+ATURAN KREATIF STICKMAN (visual HARUS mengikuti isi narasi, bukan template):
+- Jenis adegan: tokoh (stickman berekspresi, 1-3 orang, boleh DULU/SEKARANG/NANTI + "pembatas":true), ikon (satu ikon besar), kartu (daftar hal, "dilarang":true untuk yang dihindari), angka (hitungan/persen), kata (satu kata raksasa untuk pukulan emosi), hp (mockup ponsel: banner/notifikasi/spinner/peta untuk situasi digital), banding (dua bar persen untuk perbandingan), centang (kartu daftar centang untuk langkah/solusi), jalan (stickman berjalan menuju bendera untuk perjalanan/proses), timbangan (dua pilihan/keseimbangan).
+- WAJIB beragam: jangan memakai jenis yang sama 3 kali berturut-turut; pakai minimal 5 jenis berbeda per video; setiap ikon utama berbeda sesuai isi kalimat.
+- Pilih ikon dari isi: uang->uang, waktu->jam/kalender, bahaya->segitiga/petir, ide->lampu, tujuan->bendera/roket/panah, tumbuh->pohon/grafik_naik, turun->grafik_turun, rahasia->gembok, pesan->chat, perhatian->mata, ngobrol->mic, perasaan->hati/hati_patah, tenang->kopi, setuju->jempol, perjalanan->mobil, orang->orang, adil->timbangan.
+- Pilih latar dari suasana: hijau (nilai/solusi, paling sering), merah (peringatan/konflik), ungu atau biru (renungan/malam), hitam (serius/dramatis), krem (penjelasan tenang). Ganti warna antar bagian, minimal 3 warna.
+- Efek hanya untuk momen yang pantas: getar atau kilat untuk kejutan/bahaya, konfeti untuk keberhasilan, hujan untuk sedih, percik untuk ide. Maksimal 1 efek per 3 adegan.
+- Tokoh boleh diberi aksesori berbeda (topi, kacamata, dasi, tas, rambut) agar tidak seragam; orang lain/lingkungan pakai warna koral.
+- "ikon_kata" mengganti SATU kata benda/kata kerja di kalimat dengan ikon pada subtitle (tulis kata persis seperti di kalimat). "kunci" = 1-2 kata yang digarisbawahi kuning. "puncak":true hanya untuk 1 momen terpenting.`;
 
-const skemaEleg = `Format JSON: {"adegan":[{"kalimat":["..."],"latar":"malam|krem","header":"JUDUL BAGIAN • SUB (huruf kapital, singkat)","tipe":"judul|kartu|alur|arch|tanya","judul":"teks dengan *kata miring emas* satu atau dua kata","kartu":[{"teks":"...","status":"ya|tidak|netral","coret":false,"italic":false,"label":"opsional, huruf kecil kecil"}],"panah":false,"alur":[{"judul":"...","sub":"...","warna":"abu|emas|merah"}],"arch":[{"ikon":"${ICONS.join("|")}","label":"..."}],"tekan":["kata yang ditebalkan miring emas di subtitle"]}]}
-Aturan visual ELEGAN: nuansa tenang-elegan. Latar bergantian malam (navy berbintang) dan krem. tipe "judul": judul besar (maksimal 6 kata) dengan satu kata *miring*. tipe "kartu": 1-4 kartu UI putih (status ya=centang hijau, tidak=silang merah dengan "coret":true; "italic":true untuk kartu hasil/solusi; "label" untuk kartu pesan). tipe "alur": tepat 3 kartu bertingkat dengan panah. tipe "arch": lengkung emas berisi 2-4 nilai/pilar dengan ikon. tipe "tanya": pertanyaan reflektif di tengah. Setiap adegan 1-2 kalimat. "tekan" = 1-2 kata penting dari kalimat.`;
+const skemaEleg = `Format JSON: {"adegan":[{"kalimat":["..."],"latar":"malam|krem","header":"JUDUL BAGIAN • SUB (huruf kapital, singkat)","tipe":"judul|kartu|alur|arch|tanya|kata","kata":"satu-dua kata besar untuk tipe kata","judul":"teks dengan *kata miring emas* satu atau dua kata","kartu":[{"teks":"...","status":"ya|tidak|netral","coret":false,"italic":false,"label":"opsional, huruf kecil kecil"}],"panah":false,"alur":[{"judul":"...","sub":"...","warna":"abu|emas|merah"}],"arch":[{"ikon":"${ICONS.join("|")}","label":"..."}],"tekan":["kata yang ditebalkan miring emas di subtitle"]}]}
+Aturan visual ELEGAN: nuansa tenang-elegan. Latar bergantian malam (navy berbintang) dan krem. tipe "judul": judul besar (maksimal 6 kata) dengan satu kata *miring*. tipe "kartu": 1-4 kartu UI putih (status ya=centang hijau, tidak=silang merah dengan "coret":true; "italic":true untuk kartu hasil/solusi; "label" untuk kartu pesan). tipe "alur": tepat 3 kartu bertingkat dengan panah. tipe "arch": lengkung emas berisi 2-4 nilai/pilar dengan ikon. tipe "tanya": pertanyaan reflektif di tengah. tipe "kata": satu kata/frasa pendek raksasa untuk pukulan emosi (maksimal 3 kata). Variasikan jenis adegan, jangan 3 kali berturut-turut sama. Setiap adegan 1-2 kalimat. "tekan" = 1-2 kata penting dari kalimat.`;
 
 const skemaEp = `Format JSON: {"cues":[{"speaker":"AMIN|UNYIL|ANWAR|KARNO|NARASI","text":"kalimat satu tokoh (3-4 detik dibaca)","setting":"jalan|sekolah|warung|taman","time":"pagi|siang|sore|malam","chars":["amin","unyil","anwar"],"shot":"trio|close","emosi_pembicara":"normal|licik|kaget|kesal|sedih|senyum|tenang|tertawa","emosi":{"unyil":"kaget"}}]}
 Tokoh: AMIN pemuda awal 20-an, tenang, bijak, tidak menggurui (memberi sudut pandang lewat pertanyaan/contoh). UNYIL remaja kritis, penasaran, sering bertanya. ANWAR remaja jahil, usil, percaya diri, kadang meremehkan; ekspresi licik; BUKAN bijak/kalem, tetapi boleh sadar salah di akhir. KARNO tokoh tambahan (Pak Karno). Dialog natural seperti obrolan harian, bukan ceramah. Hook di cue pertama. setting/time/chars dibawa ke cue berikutnya bila tidak diisi. Kalau tema agama/sains/kesehatan: jangan mengarang dalil atau sumber. Hindari efek futuristik.`;
 
-function sanStick(a) {
+function sanStick(a, i = 0, b = 0) {
   const kal = (a.kalimat || []).map(str).filter(Boolean);
-  return {
+  const o = {
     kalimat: kal,
-    latar: dalam(["hijau", "ungu", "merah", "hitam", "krem"], a.latar, "hijau"),
-    tokoh: (a.tokoh || []).slice(0, 6).map((t) => ({ pose: dalam(POSES, t.pose, "diam"), warna: t.warna === "koral" ? "koral" : "putih", label: str(t.label) || undefined })),
+    latar: dalam(["hijau", "ungu", "merah", "hitam", "krem", "biru"], a.latar, "hijau"),
+    tokoh: (a.tokoh || []).slice(0, 6).map((t) => ({ pose: dalam(POSES, t.pose, "diam"), warna: t.warna === "koral" ? "koral" : "putih", label: str(t.label) || undefined, aksesori: (t.aksesori || []).filter((x) => AKS.includes(x)) })),
     label: (a.label || []).slice(0, 3).map(str).filter(Boolean),
     ikon: ICONS.includes(a.ikon) ? a.ikon : null,
     ikon2: ICONS.includes(a.ikon2) ? a.ikon2 : null,
     dilarang: !!a.dilarang,
     kartu: (a.kartu || []).slice(0, 6).map((c) => ({ ikon: dalam(ICONS, c.ikon, "bintang"), teks: str(c.teks), dilarang: !!c.dilarang })),
+    kata: str(a.kata),
+    layar: (a.layar || []).slice(0, 5).map((c) => ({ tipe: dalam(["banner", "notif", "baris", "spinner", "peta"], c.tipe, "baris"), teks: str(c.teks), warna: dalam(["merah", "hijau", "kuning", "putih"], c.warna, "putih") })),
+    a: a.a && typeof a.a === "object" ? { label: str(a.a.label), nilai: Math.min(100, Math.max(0, +a.a.nilai || 0)) } : null,
+    b: a.b && typeof a.b === "object" ? { label: str(a.b.label), nilai: Math.min(100, Math.max(0, +a.b.nilai || 0)) } : null,
+    judul: str(a.judul),
+    daftar: (a.daftar || []).slice(0, 6).map(str).filter(Boolean),
     pembatas: !!a.pembatas,
     angka: a.angka && a.angka.teks ? { teks: str(a.angka.teks), isi: Math.min(1, Math.max(0, +a.angka.isi || 0.5)) } : null,
     puncak: !!a.puncak,
     ikon_kata: (a.ikon_kata || []).filter((x) => x && x.kata && ICONS.includes(x.ikon)).map((x) => ({ kata: str(x.kata), ikon: x.ikon })),
     kunci: (a.kunci || []).map(str).filter(Boolean),
+    efek: EFEK.includes(a.efek) ? a.efek : undefined,
+    transisi: dalam(TRANSISI, a.transisi, TRANSISI[(i + b) % 4]),
   };
+  let t = TIPE_S.includes(a.tipe) ? a.tipe : "";
+  const lengkap = { hp: o.layar.length >= 2, banding: o.a && o.b, centang: o.daftar.length >= 2, kata: o.kata, kartu: o.kartu.length >= 2, angka: o.angka, ikon: o.ikon, jalan: true, timbangan: true, tokoh: o.tokoh.length >= 1 };
+  if (!t || !lengkap[t]) t = o.kartu.length >= 2 ? "kartu" : o.tokoh.length ? "tokoh" : o.angka ? "angka" : o.ikon ? "ikon" : o.kata ? "kata" : "ikon";
+  o.tipe = t;
+  if (t === "ikon" && !o.ikon) o.ikon = "bintang";
+  if (t === "kata" && !o.efek && i % 2 === 0) o.efek = "kilat";
+  return o;
 }
 function sanEleg(a, i) {
-  const tipe = dalam(["judul", "kartu", "alur", "arch", "tanya"], a.tipe, "judul");
+  const tipe = dalam(["judul", "kartu", "alur", "arch", "tanya", "kata"], a.tipe, "judul");
+  const kata_ = str(a.kata);
   return {
     kalimat: (a.kalimat || []).map(str).filter(Boolean),
     latar: dalam(["malam", "krem"], a.latar, i % 2 ? "malam" : "krem"),
     header: str(a.header),
-    tipe,
+    tipe: tipe === "kata" && !kata_ ? "judul" : tipe,
+    kata: kata_,
     judul: str(a.judul),
     kartu: (a.kartu || []).slice(0, 4).map((c) => ({ teks: str(c.teks), status: dalam(["ya", "tidak", "netral"], c.status, "netral"), coret: !!c.coret, italic: !!c.italic, label: str(c.label) || undefined })),
     panah: !!a.panah,
@@ -171,6 +201,21 @@ function sanCue(c) {
   if (c.emosi_pembicara) o.emosi_pembicara = dalam(EMO, c.emosi_pembicara, "normal");
   if (c.emosi && typeof c.emosi === "object") o.emosi = Object.fromEntries(Object.entries(c.emosi).filter(([k, v]) => TOKOH.includes(k) && EMO.includes(v)));
   return o;
+}
+
+function ragam(isi) {
+  if (SKILL === "episodes") return [];
+  const e = [];
+  const tp = isi.map((a) => a.tipe || a.latar);
+  const uniq = new Set(tp);
+  if (isi.length >= 5 && uniq.size < Math.min(5, Math.ceil(isi.length * 0.55))) e.push(`jenis adegan kurang beragam (${uniq.size} jenis dari ${isi.length} adegan): pakai jenis yang lebih banyak`);
+  for (let i = 2; i < tp.length; i++) if (tp[i] === tp[i - 1] && tp[i] === tp[i - 2]) { e.push(`jenis "${tp[i]}" dipakai 3 kali berturut-turut`); break; }
+  if (SKILL === "stickman") {
+    if (isi.length >= 6 && new Set(isi.map((a) => a.latar)).size < 3) e.push("latar kurang beragam: pakai minimal 3 warna");
+    const ik = isi.map((a) => a.ikon).filter(Boolean);
+    if (ik.length >= 3 && new Set(ik).size < Math.ceil(ik.length * 0.7)) e.push("ikon utama berulang: pilih ikon berbeda sesuai isi kalimat");
+  }
+  return e;
 }
 
 async function naskah() {
@@ -202,14 +247,15 @@ async function naskah() {
         kerangka[b].isi +
         ".\nPanjang bagian: buat naskah selengkap dan sepanjang yang diperlukan untuk menyampaikan semua poin secara utuh. Jangan memaksakan batas jumlah kata. Gunakan adegan sebanyak yang diperlukan.";
 
-    let hasilBag = null, catatan = "";    
+    let hasilBag = null, catatan = "";
     for (let p = 1; p <= 3; p++) {
       const j = await json(`${kerja}\n${arahan}\n${ringkasan ? `Ringkasan bagian sebelumnya: ${ringkasan}\n` : ""}${aturanBahasa}\n${skema}${catatan}`);
-      const isi = SKILL === "episodes" ? (j.cues || []).map(sanCue).filter((c) => c.text) : (j.adegan || []).map((a, i) => (SKILL === "stickman" ? sanStick(a) : sanEleg(a, i))).filter((a) => a.kalimat.length);
+      const isi = SKILL === "episodes" ? (j.cues || []).map(sanCue).filter((c) => c.text) : (j.adegan || []).map((a, i) => (SKILL === "stickman" ? sanStick(a, i, b) : sanEleg(a, i))).filter((a) => a.kalimat.length);
       const kalimat = SKILL === "episodes" ? isi.map((c) => c.text) : isi.flatMap((a) => a.kalimat);
       const total = kalimat.reduce((s, k) => s + kata(k).length, 0);
       const minAdegan = SKILL === "episodes" ? 6 : 4;
-      const ok = isi.length >= minAdegan && total >= target * 0.65 && kata(kalimat[0] || "").length <= 14;
+      const rg = ragam(isi);
+      const ok = isi.length >= minAdegan && total >= target * 0.65 && kata(kalimat[0] || "").length <= 14 && !rg.length;
       if (ok || p === 3) {
         if (!ok && total < 20) throw new Error(`Naskah bagian ${b + 1} terlalu pendek (${total} kata).`);
         hasilBag = isi;
@@ -217,7 +263,7 @@ async function naskah() {
         ringkasan = kalimat.slice(-3).join(" ");
         break;
       }
-      catatan = `\nPERBAIKI: percobaan sebelumnya ${total} kata (target ${target}) dan ${isi.length} unit; hook maksimal 12 kata.`;
+      catatan = `\nPERBAIKI: percobaan sebelumnya ${total} kata (target ${target}) dan ${isi.length} unit; hook maksimal 12 kata. ${rg.join("; ")}.`;
     }
     hasil.push(hasilBag);
   }
@@ -293,12 +339,13 @@ async function suara() {
   wajib("ffmpeg", ["-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "0.7", `${H}/jeda.wav`]);
   const daftar = [];
   let offset = 0;
-  const semua = []; // {teks, start, end, kata, sumber}
+  const semua = [];
   const adegan = [];
   const cues = [];
   for (let b = 0; b < n.bagian.length; b++) {
-    const unit = n.bagian[b];
-    const kal = SKILL === "episodes" ? unit.map((c) => c.text) : unit.flatMap((a) => a.kalimat);
+    const unit = n.bagian[b] || [];
+    const kal = SKILL === "episodes" ? unit.map((c) => c.text) : unit.flatMap((a) => a.kalimat || []);
+    if (!kal.length) continue;
     console.log(`Suara bagian ${b + 1}/${n.bagian.length}: ${kal.length} kalimat`);
     const f = await tts(kal, `bagian${b + 1}`);
     const dur = durasiFile(f);
@@ -310,27 +357,33 @@ async function suara() {
     for (const u of unit) {
       if (SKILL === "episodes") {
         const k = al.kalimat[ki++];
-        cues.push({ ...u, start: +(offset + k.start).toFixed(3), end: +(offset + k.end).toFixed(3) });
+        if (k) cues.push({ ...u, start: +(offset + k.start).toFixed(3), end: +(offset + k.end).toFixed(3) });
       } else {
-        const ks = u.kalimat.map(() => al.kalimat[ki++]).map((k) => ({
+        const ks = (u.kalimat || []).map(() => al.kalimat[ki++]).filter(Boolean).map((k) => ({
           ...k, start: k.start + offset, end: k.end + offset,
           kata: k.kata.map((w) => ({ ...w, start: w.start + offset, end: w.end + offset })),
           ikon: u.ikon_kata || [], kunci: SKILL === "stickman" ? u.kunci || [] : u.tekan || [],
         }));
-        semua.push(...ks);
-        adegan.push({ ...u, start: ks[0].start });
+        if (ks.length) {
+          semua.push(...ks);
+          adegan.push({ ...u, start: ks[0].start });
+        }
       }
     }
     offset += dur + 0.7;
   }
+  if (!daftar.length) throw new Error("Tidak ada kalimat suara yang dihasilkan.");
+  if (daftar[daftar.length - 1] === "file 'jeda.wav'") daftar.pop();
   tulis(H + "/daftar.txt", daftar.join("\n"));
   wajib("ffmpeg", ["-y", "-f", "concat", "-safe", "0", "-i", H + "/daftar.txt", "-c:a", "pcm_s16le", H + "/suara.wav"]);
   const total = durasiFile(H + "/suara.wav");
   if (SKILL === "episodes") {
+    if (!cues.length) throw new Error("Cue episode kosong setelah penyelarasan suara.");
     const ep = process.env.EPISODE || String((existsSync("mesin/riwayat.json") ? baca("mesin/riwayat.json").filter((x) => x.skill === "episodes").length : 0) + 1);
     cues[0].start = 0;
     tulis(H + "/episode.json", { series: "Amin, Unyil & Anwar", episode: +ep, title: n.judul, handle: "@ankpixel", end_card: true, end_text: "TAMAT", cues });
   } else {
+    if (!adegan.length) throw new Error("Adegan naskah kosong setelah penyelarasan suara.");
     adegan[0].start = 0;
     tulis(H + "/plan.json", { skill: SKILL, judul: n.judul, durasi: total, kalimat: semua, adegan, penutup: n.penutup });
   }
@@ -343,10 +396,14 @@ function render() {
   const out = H + "/paket/video_9x16.mp4";
   let r;
   if (SKILL === "episodes") {
+    const ep = baca(H + "/episode.json");
+    if (!Array.isArray(ep.cues) || !ep.cues.length) throw new Error("episode.json tidak memiliki cues.");
     const rp = process.env.EPISODES_RENDER;
     if (!rp || !existsSync(rp)) throw new Error("Skill Episodes belum terpasang. Unggah berkas skill Episodes ke folder skills/ di repo.");
     r = sh("python3", [rp, H + "/episode.json", "--audio", H + "/suara.wav", "--fast", "--out", out], { stdio: "inherit" });
   } else {
+    const plan = baca(H + "/plan.json");
+    if (!Array.isArray(plan.adegan) || !plan.adegan.length) throw new Error("plan.json tidak memiliki adegan.");
     r = sh("python3", ["mesin/render_skill.py", SKILL, H + "/plan.json", "--audio", H + "/suara.wav", "--out", out], { stdio: "inherit" });
   }
   if (r.status !== 0) throw new Error("Render gagal (lihat log di atas).");
@@ -396,47 +453,25 @@ function cek() {
   mkdirSync("mesin", { recursive: true });
   tulis("mesin/riwayat.json", rw.slice(-300));
 }
-async function gambar() { console.log("Gambar AI belum aktif; renderer memakai grafis vektor."); }
-// ----------------------------------------------------------------
-// 7. EKSEKUSI TAHAP PRODUKSI
 
-const T = {
-  riset,
-  naskah,
-  suara,
-  render,
-  paket,
-  cek,
-  gambar,
-};
+async function gambar() { console.log("Gambar AI belum aktif; renderer memakai grafis vektor."); }
+
+const T = { riset, naskah, suara, render, paket, cek, gambar };
 
 async function main() {
   try {
-    if (!T[tahap]) {
-      throw new Error("Tahap tidak dikenal: " + tahap);
-    }
-
+    if (!T[tahap]) throw new Error("Tahap tidak dikenal: " + tahap);
     console.log("==================================");
     console.log("ANK STUDIO - PRODUKSI VIDEO");
+    console.log("Skill  :", SKILL, "| Tahap:", tahap, "| Durasi:", MENIT, "menit");
     console.log("==================================");
-    console.log("Skill  :", SKILL);
-    console.log("Tahap  :", tahap);
-    console.log("Durasi :", MENIT, "menit");
-    console.log("==================================");
-
     await T[tahap]();
-
-    console.log("==================================");
     console.log("TAHAP SELESAI:", tahap);
-    console.log("==================================");
-
   } catch (e) {
     console.error("==================================");
     console.error("GAGAL:", e.message);
     console.error("==================================");
-
     ringkas("### Gagal\n" + e.message);
-
     process.exitCode = 1;
   }
 }
