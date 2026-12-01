@@ -51,24 +51,76 @@ function wajib(cmd, args, opt) {
 const durasiFile = (f) => parseFloat(wajib("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).stdout);
 
 // ---------------------------------------------------------------- Gemini
+
 async function gem(model, body, ulang = 5) {
   for (let i = 1; i <= ulang; i++) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": K }, body: JSON.stringify(body),
-    });
-    if (r.ok) return r.json();
-    const t = await r.text();
-    if ([429, 500, 503].includes(r.status) && i < ulang) {
-      const m = t.match(/"retryDelay":\s*"(\d+)/);
-      const w = m ? +m[1] + 2 : 20 * i;
-      console.log(`  ${model} membalas ${r.status}; menunggu ${w} detik (${i}/${ulang})`);
-      await tunggu(w);
+    let r;
+
+    try {
+      r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": K
+          },
+          body: JSON.stringify(body)
+        }
+      );
+    } catch (e) {
+      if (i === ulang) {
+        throw new Error(`Koneksi Gemini gagal: ${e.message}`);
+      }
+
+      const wait = Math.min(15 * i, 60);
+      console.log(`Koneksi gagal. Mencoba lagi dalam ${wait} detik.`);
+      await tunggu(wait);
       continue;
     }
-    const petunjuk = r.status === 404 ? " Nama model mungkin sudah berganti: isi Variable GEMINI_TEXT_MODEL atau GEMINI_TTS_MODEL di Settings → Secrets and variables → Actions → Variables." : "";
-    throw new Error(`${model} gagal ${r.status}: ${t.slice(0, 300)}${petunjuk}`);
+
+    if (r.ok) return r.json();
+
+    const t = await r.text();
+
+    // Kuota benar-benar habis: jangan mengulang model yang sama.
+    if (
+      r.status === 429 &&
+      /exceeded.*quota|quota.*exceeded/i.test(t)
+    ) {
+      throw new Error(
+        `KUOTA HABIS pada model ${model}. Gunakan model cadangan atau tunggu kuota tersedia.`
+      );
+    }
+
+    // Model tidak tersedia.
+    if (r.status === 404) {
+      throw new Error(
+        `Model ${model} tidak ditemukan. Periksa nama model di Variables.`
+      );
+    }
+
+    // Coba ulang hanya untuk gangguan sementara.
+    if ([429, 500, 503].includes(r.status) && i < ulang) {
+      const m = t.match(/"retryDelay"\s*:\s*"(\d+)s?"/);
+      const wait = m ? Math.max(5, +m[1]) : Math.min(20 * i, 120);
+
+      console.log(
+        `${model} membalas ${r.status}. Menunggu ${wait} detik (${i}/${ulang}).`
+      );
+
+      await tunggu(wait);
+      continue;
+    }
+
+    throw new Error(
+      `${model} gagal ${r.status}: ${t.slice(0, 500)}`
+    );
   }
+
+  throw new Error(`Model ${model} gagal setelah ${ulang} percobaan.`);
 }
+
 const bagian = (r) => r.candidates?.[0]?.content?.parts ?? [];
 const teksDari = (r) => bagian(r).map((x) => x.text ?? "").join("");
 async function json(prompt, ulang = 3) {
