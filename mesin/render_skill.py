@@ -393,10 +393,16 @@ def stickman(size, t, pose, col, sw, face_col=None, acc=None, flip=False):
             el = limb(sp, a1, 0.42, side)
             ha = limb(el, a2, 0.42, side)
             line(d, [P(*sp), P(*el), P(*ha)], w, col)
+        # Siklus langkah yang lebih terbaca: lutut bergantian menekuk,
+        # kaki mengayun berlawanan dengan tangan, dan badan naik-turun.
         for side in (-1, 1):
-            a1 = 8 + (sway * 30 * side * amp if run else 0)
+            phase = t * (10.5 if pose == "lari" else 7.0) + (0 if side == -1 else math.pi)
+            stride = math.sin(phase) if run else 0.0
+            lift = max(0.0, math.cos(phase)) * (0.18 if pose == "lari" else 0.11) if run else 0.0
+            a1 = 8 + (stride * 38 * side * amp if run else 0)
             kn = limb(hip, a1, 0.5, side)
-            ft = limb(kn, a1 * 0.4 + 3, 0.5, side)
+            ft = limb(kn, a1 * 0.42 + 3, 0.5, side)
+            ft = (ft[0] + stride * 0.13, ft[1] - lift)
             line(d, [P(*hip), P(*kn), P(*ft)], w, col)
 
     im = ss(size, size, fn)
@@ -751,6 +757,7 @@ def sc_tokoh(frame, s, u, t, light, sd):
     ink, Y, G = pal(light)
     toko = s.get("tokoh") or []
     n = len(toko)
+    sd = max(1.0, sd)
     icon_main = s.get("ikon")
     size = 640 if n <= 2 else (520 if n <= 4 else 330)
     if n <= 3:
@@ -764,6 +771,13 @@ def sc_tokoh(frame, s, u, t, light, sd):
         p = ease((u - i * 0.12) / 0.5)
         dx = int((1 - p) * (-220 if i % 2 == 0 else 220))
         px = int(LW * xs[i] - size / 2) + dx
+        # Tokoh yang berjalan/berlari benar-benar melintasi ruang adegan,
+        # bukan hanya mengayunkan anggota badan di titik yang sama.
+        if pose in ("jalan", "lari"):
+            travel = ease(min(1.0, max(0.0, u / max(1.0, sd))))
+            start_x = 0.10 if i % 2 == 0 else 0.78
+            end_x = 0.78 if i % 2 == 0 else 0.10
+            px = int(LW * (start_x + (end_x - start_x) * travel) - size / 2)
         py = int(LH * 0.45 - size / 2)
         frame.alpha_composite(fade(fig, ease((u - i * 0.12) / 0.3)), (px, py))
         if EMO_POSE.get(pose) and n <= 3:
