@@ -328,9 +328,11 @@ def stickman(size, t, pose, col, sw, face_col=None, acc=None, flip=False):
         u = S / 2.9
         cx, cy = S / 2, S * 0.5
         w = sw * k
-        bob = 0.025 * math.sin(t * 2.4)
+        # Gerak idle yang terlihat: napas, perpindahan berat badan, dan gestur tangan.
+        # Ini menjaga tokoh tetap hidup meski sedang berpikir atau berbicara.
+        bob = 0.038 * math.sin(t * 3.0)
         run = p.get("run")
-        sway = math.sin(t * (9 if amp >= 1 else 6.5)) if run else math.sin(t * 2.0) * 0.25
+        sway = math.sin(t * (9 if amp >= 1 else 6.5)) if run else math.sin(t * 2.2) * 0.65
         if p.get('jump'):
             bob = -0.22 * abs(math.sin(t * 4))
         hx, hy = (0.06 if p.get("down") else 0), (-1.08 + bob + (0.05 if p.get("down") else 0))
@@ -388,7 +390,9 @@ def stickman(size, t, pose, col, sw, face_col=None, acc=None, flip=False):
                 a1 += sway * 35 * side * -1 * amp
                 a2 += sway * 20 * side * -1 * amp
             else:
-                a1 += sway * 6 * side
+                # Gestur kecil berulang agar pose diam tidak terasa seperti gambar beku.
+                a1 += sway * 15 * side
+                a2 += math.sin(t * 2.0 + side * 1.4) * 10
             sp = (side * 0.0, sh[1] + 0.06)
             el = limb(sp, a1, 0.42, side)
             ha = limb(el, a2, 0.42, side)
@@ -399,7 +403,7 @@ def stickman(size, t, pose, col, sw, face_col=None, acc=None, flip=False):
             phase = t * (10.5 if pose == "lari" else 7.0) + (0 if side == -1 else math.pi)
             stride = math.sin(phase) if run else 0.0
             lift = max(0.0, math.cos(phase)) * (0.18 if pose == "lari" else 0.11) if run else 0.0
-            a1 = 8 + (stride * 38 * side * amp if run else 0)
+            a1 = 8 + (stride * 38 * side * amp if run else math.sin(t * 1.7 + (0 if side == -1 else math.pi)) * 4)
             kn = limb(hip, a1, 0.5, side)
             ft = limb(kn, a1 * 0.42 + 3, 0.5, side)
             ft = (ft[0] + stride * 0.13, ft[1] - lift)
