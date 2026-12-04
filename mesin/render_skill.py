@@ -1123,6 +1123,88 @@ def stick_sub(plan, si, t, frame):
     subtitle(frame, plan["kalimat"], t, st)
 
 
+def draw_visual_environment(frame, visual, t, light):
+    """Layer lingkungan 2.5D sederhana: foreground, midground, background."""
+    if not isinstance(visual, dict):
+        return
+    d = ImageDraw.Draw(frame, "RGBA")
+    loc = visual.get("lokasi", "jalan_kota")
+    weather = visual.get("cuaca", "cerah")
+    warm = visual.get("waktu") in ("sore", "malam")
+    wall = (25, 39, 55, 150) if not light else (70, 76, 76, 65)
+    edge = (225, 198, 137, 170) if warm else (170, 205, 220, 150)
+    floor_y = int(LH * 0.68)
+    d.rectangle((0, floor_y, LW, LH), fill=(10, 18, 26, 55) if not light else (60, 55, 42, 25))
+    d.line((0, floor_y, LW, floor_y), fill=(225, 220, 205, 95), width=5)
+    drift = int(18 * math.sin(t * 0.18))
+    if loc in ("jalan_kota", "halte", "pasar"):
+        heights = [0.27, 0.36, 0.22, 0.43, 0.31, 0.39, 0.25]
+        for i, h in enumerate(heights):
+            x = i * 175 - 25 + drift // 2
+            top = int(LH * (0.64 - h))
+            d.rectangle((x, top, x + 145, floor_y), fill=(13 + i * 2, 25 + i * 2, 39 + i * 3, 150))
+            for wx in range(x + 18, x + 130, 34):
+                for wy in range(top + 24, floor_y - 24, 48):
+                    a = 95 if (wx + wy + i) % 3 else 165
+                    d.rectangle((wx, wy, wx + 12, wy + 20), fill=(242, 205, 132, a))
+        d.polygon([(0, floor_y), (LW, floor_y), (LW, LH), (0, LH)], fill=(22, 30, 39, 170))
+        d.line((0, int(LH * .77), LW, int(LH * .77)), fill=(235, 225, 198, 80), width=4)
+        for x in range(-100, LW + 100, 250):
+            xx = x + int((t * 34) % 250)
+            d.line((xx, int(LH * .84), xx + 100, int(LH * .84)), fill=(245, 235, 210, 105), width=7)
+        if loc == "halte":
+            d.rectangle((120, int(LH*.36), 930, int(LH*.40)), fill=(30, 40, 48, 210))
+            d.rectangle((150, int(LH*.40), 180, floor_y), fill=(185, 190, 184, 170))
+            d.rectangle((870, int(LH*.40), 900, floor_y), fill=(185, 190, 184, 170))
+            d.rectangle((180, int(LH*.43), 870, int(LH*.47)), fill=(115, 160, 170, 65))
+        if loc == "pasar":
+            for x in (80, 430, 780):
+                d.polygon([(x, int(LH*.38)), (x+145, int(LH*.38)), (x+125, int(LH*.45)), (x+18, int(LH*.45))], fill=(174, 92, 65, 175))
+    elif loc in ("taman", "lapangan"):
+        d.polygon([(0, int(LH*.63)), (LW*.25, int(LH*.48)), (LW*.52, int(LH*.62)), (LW*.78, int(LH*.47)), (LW, int(LH*.60)), (LW, LH), (0, LH)], fill=(34, 91, 69, 155))
+        for x, y, scale in ((120, .50, .8), (890, .48, 1.0), (720, .56, .62)):
+            xx, yy = x + drift, int(LH*y)
+            d.rectangle((xx-12*scale, yy, xx+12*scale, floor_y), fill=(75, 56, 39, 190))
+            d.ellipse((xx-85*scale, yy-180*scale, xx+85*scale, yy+15*scale), fill=(34, 91, 65, 190))
+            d.ellipse((xx-55*scale, yy-220*scale, xx+65*scale, yy-75*scale), fill=(48, 116, 78, 150))
+        if loc == "lapangan":
+            d.line((80, int(LH*.63), 1000, int(LH*.63)), fill=(230, 230, 215, 125), width=5)
+            d.arc((350, int(LH*.52), 730, int(LH*.83)), 180, 360, fill=(230, 230, 215, 100), width=4)
+    elif loc == "halaman_masjid":
+        d.rectangle((0, int(LH*.27), LW, floor_y), fill=(18, 48, 54, 65))
+        d.rectangle((110, int(LH*.36), 970, floor_y), outline=(218, 194, 139, 175), width=8)
+        d.arc((350, int(LH*.16), 730, int(LH*.58)), 180, 360, fill=(224, 198, 144, 205), width=18)
+        d.ellipse((445, int(LH*.20), 635, int(LH*.39)), outline=(224, 198, 144, 170), width=10)
+        d.line((0, floor_y, LW, floor_y), fill=(220, 205, 165, 150), width=8)
+    else:
+        d.rectangle((0, int(LH*.20), LW, floor_y), fill=wall)
+        d.polygon([(0, floor_y), (LW, floor_y), (LW, LH), (0, LH)], fill=(55, 48, 43, 105))
+        d.line((0, floor_y, LW, floor_y), fill=(226, 211, 178, 130), width=6)
+        if loc in ("kelas", "perpustakaan", "kantor"):
+            d.rectangle((90, int(LH*.28), 390, int(LH*.48)), fill=(120, 175, 195, 65), outline=edge, width=9)
+            d.line((240, int(LH*.28), 240, int(LH*.48)), fill=edge, width=5)
+            d.line((90, int(LH*.38), 390, int(LH*.38)), fill=edge, width=5)
+        if loc == "perpustakaan":
+            d.rectangle((760, int(LH*.28), 960, floor_y-10), fill=(73, 48, 38, 175))
+            for y in (int(LH*.36), int(LH*.47), int(LH*.58)):
+                d.rectangle((760, y, 960, y+12), fill=(190, 151, 100, 180))
+                for x in range(775, 950, 28):
+                    d.rectangle((x, y-38, x+18, y), fill=(110+(x%70), 82, 58, 200))
+        elif loc in ("kelas", "kantor", "warung", "rumah"):
+            d.rectangle((650, int(LH*.53), 970, int(LH*.57)), fill=(95, 68, 49, 190))
+            d.rectangle((690, int(LH*.57), 715, floor_y), fill=(74, 54, 43, 190))
+            d.rectangle((905, int(LH*.57), 930, floor_y), fill=(74, 54, 43, 190))
+        if loc == "warung":
+            d.rectangle((0, int(LH*.25), LW, int(LH*.30)), fill=(168, 86, 56, 150))
+    if weather == "gerimis":
+        for i in range(22):
+            x = (i * 59 + int(t * 85)) % LW
+            y = (i * 97 + int(t * 145)) % int(LH * .67)
+            d.line((x, y, x - 16, y + 42), fill=(190, 220, 240, 85), width=3)
+    elif weather == "kabut":
+        frame.alpha_composite(Image.new("RGBA", (LW, LH), (205, 215, 220, 20)))
+
+
 def stick_scene(plan, si, t, sub=True):
     scenes = plan["adegan"]
     s = scenes[si]
@@ -1130,6 +1212,8 @@ def stick_scene(plan, si, t, sub=True):
     kind = kind if kind in STICK_BG else "hijau"
     light = STICK_BG[kind][2]
     frame = bg_get(kind).copy()
+    visual = s.get("visual") or {}
+    draw_visual_environment(frame, visual, t, light)
     u = max(0.0, t - s["start"])
     nxt = scenes[si + 1]["start"] if si + 1 < len(scenes) else plan["durasi"]
     sd = max(1.0, nxt - s["start"])
@@ -1139,10 +1223,28 @@ def stick_scene(plan, si, t, sub=True):
     SC[infer_tipe(s)](frame, s, u, t, light, sd)
     fx_layer(frame, s.get("efek"), u, t, light, sd)
     prog = ease(min(1.0, u / sd))
-    # Gerak kamera lambat dan organik, bukan zoom mekanis yang terasa seperti slideshow.
-    z = 1.0 + 0.065 * prog if si % 2 == 0 else 1.065 - 0.065 * prog
-    cx = LW / 2 + 9 * math.sin(t * 0.32 + si * 0.7)
-    cy = LH * 0.46 + 12 * math.sin(t * 0.24 + si * 0.4)
+    # Blocking kamera mengikuti arahan Visual Director, dengan gerak halus.
+    camera = visual.get("kamera", "push")
+    shot = visual.get("shot", "medium")
+    base_zoom = {"close": 1.13, "medium": 1.065, "wide": 1.025, "low": 1.08, "over_shoulder": 1.09}.get(shot, 1.065)
+    if camera == "pull":
+        z = base_zoom + 0.045 * (1.0 - prog)
+    elif camera == "static":
+        z = base_zoom
+    else:
+        z = base_zoom + 0.045 * prog
+    pan = 34 * prog
+    cx = LW / 2 + 8 * math.sin(t * 0.32 + si * 0.7)
+    cy = LH * 0.46 + 10 * math.sin(t * 0.24 + si * 0.4)
+    if camera == "pan_left":
+        cx += pan
+    elif camera == "pan_right":
+        cx -= pan
+    elif camera == "tilt":
+        cy -= 34 * prog
+    elif camera == "handheld":
+        cx += 5 * math.sin(t * 5.2)
+        cy += 7 * math.cos(t * 4.7)
     if s.get("efek") == "getar" and u < 0.6:
         k = 1 - u / 0.6
         z = max(z, 1.05)
