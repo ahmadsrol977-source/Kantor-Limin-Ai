@@ -680,6 +680,31 @@ def add_glow(frame, t, light):
     frame.alpha_composite(_glow, (int(gx - 450), int(gy - 450)))
 
 
+_cinema_overlay = None
+
+def cinematic_finish(frame):
+    """Finishing ringan: vignette lembut dan tekstur film yang tidak mengganggu teks."""
+    global _cinema_overlay
+    if _cinema_overlay is None:
+        yy, xx = np.mgrid[0:LH, 0:LW].astype(np.float32)
+        nx = (xx - LW / 2) / (LW / 2)
+        ny = (yy - LH / 0.48) / (LH / 0.58)
+        radius = np.sqrt(nx * nx + ny * ny)
+        vignette = np.clip((radius - 0.28) / 0.92, 0, 1) ** 1.7
+        # Alpha rendah agar tidak membuat visual terlalu gelap.
+        alpha = (vignette * 48).astype(np.uint8)
+        grain = np.random.RandomState(23).randint(0, 7, (LH, LW), dtype=np.uint8)
+        alpha = np.clip(alpha + grain, 0, 54).astype(np.uint8)
+        rgba = np.zeros((LH, LW, 4), dtype=np.uint8)
+        rgba[..., 0] = 8
+        rgba[..., 1] = 10
+        rgba[..., 2] = 18
+        rgba[..., 3] = alpha
+        _cinema_overlay = Image.fromarray(rgba, "RGBA")
+    frame.alpha_composite(_cinema_overlay)
+    return frame
+
+
 def cam(frame, z, cx=None, cy=None):
     if z <= 1.002:
         return frame
@@ -1095,14 +1120,17 @@ def stick_scene(plan, si, t, sub=True):
         frame.alpha_composite(rays(1500, t, (255, 230, 140) if not light else (200, 150, 20)), (LW // 2 - 750, int(LH * 0.40) - 750))
     SC[infer_tipe(s)](frame, s, u, t, light, sd)
     fx_layer(frame, s.get("efek"), u, t, light, sd)
-    prog = min(1.0, u / sd)
-    z = 1.0 + 0.06 * prog if si % 2 == 0 else 1.06 - 0.06 * prog
-    cx = cy = None
+    prog = ease(min(1.0, u / sd))
+    # Gerak kamera lambat dan organik, bukan zoom mekanis yang terasa seperti slideshow.
+    z = 1.0 + 0.065 * prog if si % 2 == 0 else 1.065 - 0.065 * prog
+    cx = LW / 2 + 9 * math.sin(t * 0.32 + si * 0.7)
+    cy = LH * 0.46 + 12 * math.sin(t * 0.24 + si * 0.4)
     if s.get("efek") == "getar" and u < 0.6:
         k = 1 - u / 0.6
         z = max(z, 1.05)
         cx, cy = LW / 2 + 22 * k * math.sin(u * 75), LH * 0.46 + 16 * k * math.cos(u * 63)
     frame = cam(frame, z, cx, cy)
+    frame = cinematic_finish(frame)
     if sub:
         stick_sub(plan, si, t, frame)
     return frame
