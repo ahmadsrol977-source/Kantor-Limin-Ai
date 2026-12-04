@@ -46,7 +46,7 @@ jobs:
       - name: Siapkan FFmpeg, Python dan font
         run: |
           sudo apt-get update -y > /dev/null
-          sudo apt-get install -y ffmpeg python3-numpy python3-pil fonts-dejavu-core > /dev/null
+          sudo apt-get install -y ffmpeg python3-numpy python3-pil fonts-dejavu-core espeak-ng > /dev/null
           mkdir -p mesin/fonts
           G=https://github.com/google/fonts/raw/main/ofl
           curl -fsSL "$G/poppins/Poppins-Bold.ttf" -o mesin/fonts/Poppins-Bold.ttf || echo "Poppins gagal diunduh, memakai font cadangan"
