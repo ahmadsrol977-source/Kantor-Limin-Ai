@@ -674,13 +674,16 @@ async function gambar() {
     const d = desain.find((x) => +x.i === i) || {};
     const safe = (v, arr, fallback) => arr.includes(v) ? v : fallback;
     const properti = Array.isArray(d.properti) ? d.properti.filter((x) => props.includes(x)).slice(0, 4) : [];
-    return { ...s, visual: {
+    const gerakAman = safe(d.gerak, gerak, gerak[i % gerak.length]);
+    const poseGerak = { walk: "jalan", run: "lari", talk: "jelaskan", point: "tunjuk", react: "kaget", look: "pikir", gesture: "jelaskan" }[gerakAman];
+    const tokoh = (s.tokoh || []).map((t, j) => j === 0 && poseGerak && ["diam", "jelaskan"].includes(t.pose) ? { ...t, pose: poseGerak } : t);
+    return { ...s, tokoh, visual: {
       lokasi: safe(d.lokasi, lokasi, lokasi[i % lokasi.length]),
       waktu: safe(d.waktu, waktu, waktu[i % waktu.length]),
       cuaca: safe(d.cuaca, cuaca, "cerah"),
       shot: safe(d.shot, shot, shot[i % shot.length]),
       kamera: safe(d.kamera, kamera, kamera[i % kamera.length]),
-      gerak: safe(d.gerak, gerak, gerak[i % gerak.length]),
+      gerak: gerakAman,
       properti: properti.length ? properti : [props[i % props.length]]
     }};
   });
