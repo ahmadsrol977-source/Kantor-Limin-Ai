@@ -379,7 +379,15 @@ async function naskah() {
   if (!K) {
     const templates = ["Pernahkah kita memikirkan bahwa {topik} dekat dengan keputusan setiap hari?", "Perubahan tidak selalu dimulai dari sesuatu yang besar, tetapi dari kesadaran melihat keadaan dengan jujur.", "Perhatikan kebiasaan kita. Hal yang dilakukan berulang kali perlahan membentuk arah kehidupan.", "Kita tidak harus mengubah semuanya sekaligus. Pilih satu langkah yang masuk akal dan bisa dijaga.", "Saat hasil belum terlihat, evaluasi prosesnya. Jangan buru-buru menyimpulkan usaha kita sia-sia.", "Lingkungan juga berpengaruh. Susun keadaan yang membantu kita mengambil pilihan lebih baik.", "Jika melakukan kesalahan, akui dan perbaiki. Kesalahan bukan alasan untuk berhenti belajar.", "Berikan waktu untuk memahami sebab dan akibat sebelum mengambil keputusan penting.", "Ukurlah kemajuan dari tindakan nyata, bukan hanya niat atau rencana.", "Pada akhirnya, {topik} mengajak kita lebih sadar dan konsisten menjalani hari."];
     const bagian = [];
-    for (let b = 0; b < MENIT; b++) bagian.push(templates.map((x, i) => ({ tipe: ["tokoh","ikon","kata","jalan","kartu","angka","tokoh","centang","timbangan","kata"][i], kalimat: [x.replaceAll("{topik}", t.topik.toLowerCase())], latar: ["hitam","biru","ungu","krem","hijau"][i % 5], transisi: ["fade","zoom","geser","sapu"][i % 4], tokoh: [{ pose: ["pikir","jelaskan","jalan","senang"][i % 4], warna: "putih", aksesori: i % 3 === 0 ? ["tas"] : [] }], ikon: ["lampu","jam","buku","bendera","hati","grafik_naik","orang","centang","timbangan","bintang"][i], kata: i === 2 ? "SADAR" : i === 9 ? "KONSISTEN" : "", daftar: i === 7 ? ["Mulai dari satu langkah","Evaluasi berkala"] : [], kunci: ["pilihan"] })));
+    for (let b = 0; b < MENIT; b++) bagian.push(templates.map((x, i) => ({
+      // Mode lokal dibuat sebagai rangkaian adegan karakter, bukan slideshow ikon/kartu.
+      tipe: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].includes(i) ? (i === 2 || i === 5 || i === 8 ? "jalan" : "tokoh") : "tokoh",
+      kalimat: [x.replaceAll("{topik}", t.topik.toLowerCase())],
+      latar: ["hitam","biru","ungu","krem","hijau"][i % 5],
+      transisi: ["fade","geser","zoom","sapu"][i % 4],
+      tokoh: [{ pose: ["pikir","jelaskan","jalan","kaget","sedih","lari","tunjuk","senang","jalan","angkat"][i], warna: "putih", aksesori: i % 3 === 0 ? ["tas"] : [] }],
+      ikon: null, ikon2: null, kata: "", daftar: [], kunci: []
+    })));
     const data = { skill: SKILL, judul: t.judul, judul2: t.judul, penutup: "Mulailah dari satu langkah baik, lalu jaga konsistensinya.", bagian };
     tulis(H + "/naskah.json", data);
     ringkas("## Naskah mode lokal gratis\n" + bagian.flat().length + " adegan dibuat tanpa API eksternal.");
