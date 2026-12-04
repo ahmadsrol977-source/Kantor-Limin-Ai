@@ -1161,12 +1161,12 @@ def draw_visual_environment(frame, visual, t, light):
             for x in (80, 430, 780):
                 d.polygon([(x, int(LH*.38)), (x+145, int(LH*.38)), (x+125, int(LH*.45)), (x+18, int(LH*.45))], fill=(174, 92, 65, 175))
     elif loc in ("taman", "lapangan"):
-        d.polygon([(0, int(LH*.63)), (LW*.25, int(LH*.48)), (LW*.52, int(LH*.62)), (LW*.78, int(LH*.47)), (LW, int(LH*.60)), (LW, LH), (0, LH)], fill=(34, 91, 69, 155))
+        d.polygon([(0, int(LH*.63)), (int(LW*.25), int(LH*.48)), (int(LW*.52), int(LH*.62)), (int(LW*.78), int(LH*.47)), (LW, int(LH*.60)), (LW, LH), (0, LH)], fill=(34, 91, 69, 155))
         for x, y, scale in ((120, .50, .8), (890, .48, 1.0), (720, .56, .62)):
             xx, yy = x + drift, int(LH*y)
-            d.rectangle((xx-12*scale, yy, xx+12*scale, floor_y), fill=(75, 56, 39, 190))
-            d.ellipse((xx-85*scale, yy-180*scale, xx+85*scale, yy+15*scale), fill=(34, 91, 65, 190))
-            d.ellipse((xx-55*scale, yy-220*scale, xx+65*scale, yy-75*scale), fill=(48, 116, 78, 150))
+            d.rectangle((int(xx-12*scale), yy, int(xx+12*scale), floor_y), fill=(75, 56, 39, 190))
+            d.ellipse((int(xx-85*scale), int(yy-180*scale), int(xx+85*scale), int(yy+15*scale)), fill=(34, 91, 65, 190))
+            d.ellipse((int(xx-55*scale), int(yy-220*scale), int(xx+65*scale), int(yy-75*scale)), fill=(48, 116, 78, 150))
         if loc == "lapangan":
             d.line((80, int(LH*.63), 1000, int(LH*.63)), fill=(230, 230, 215, 125), width=5)
             d.arc((350, int(LH*.52), 730, int(LH*.83)), 180, 360, fill=(230, 230, 215, 100), width=4)
