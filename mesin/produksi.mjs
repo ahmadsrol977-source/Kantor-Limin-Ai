@@ -624,7 +624,7 @@ function cek() {
   tulis("mesin/riwayat.json", rw.slice(-300));
 }
 
-async function gambar() { console.log("Gambar AI belum aktif; renderer memakai grafis vektor."); }
+async function gambar() { console.log("Mode visual lokal: adegan stickman vektor disiapkan oleh renderer; tidak memakai API gambar atau layanan berbayar."); }
 
 const T = { riset, naskah, suara, render, paket, cek, gambar };
 
