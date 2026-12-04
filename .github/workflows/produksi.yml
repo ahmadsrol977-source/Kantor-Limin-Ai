@@ -40,6 +40,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Periksa sintaks kode
+        run: |
+          node --check mesin/produksi.mjs
+          python3 -m py_compile mesin/render_skill.py
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -58,7 +62,7 @@ jobs:
         run: node mesin/produksi.mjs naskah
       - name: "#3 Merekam narasi"
         run: node mesin/produksi.mjs suara
-      - name: "#4 Membuat gambar adegan"
+      - name: "#4 Gemini Visual Director: merancang adegan"
         run: node mesin/produksi.mjs gambar
       - name: "#5 Merender video"
         run: node mesin/produksi.mjs render
