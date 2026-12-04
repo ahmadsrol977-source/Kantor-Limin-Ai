@@ -584,7 +584,7 @@ function render() {
 async function paket() {
   const n = baca(H + "/naskah.json"), t = baca(H + "/topik.json");
   const semua = n.bagian.flat().flatMap((a) => (SKILL === "episodes" ? [a.text] : a.kalimat));
-  const m = await json(`Buat paket unggah video pendek berbahasa Indonesia. Judul video: "${n.judul}". Isi: ${semua.slice(0, 12).join(" ")}\nBalas JSON: {"judul":"maks 70 huruf, jujur","judul2":"alternatif","deskripsi":"2-3 kalimat","hashtag":["#..."]}`);
+  const m = K ? await json(`Buat paket unggah video pendek berbahasa Indonesia. Judul video: "${n.judul}". Isi: ${semua.slice(0, 12).join(" ")}\nBalas JSON: {"judul":"maks 70 huruf, jujur","judul2":"alternatif","deskripsi":"2-3 kalimat","hashtag":["#..."]}`) : { judul: n.judul, judul2: n.judul, deskripsi: "Video edukasi reflektif ANK STUDIO. Materi mode lokal disusun tanpa riset web otomatis; periksa fakta khusus sebelum publikasi.", hashtag: ["#ANKSTUDIO", "#Edukasi", "#Refleksi"] };
   const j1 = str(m.judul) || n.judul;
   wajib("ffmpeg", ["-y", "-ss", "1.6", "-i", H + "/paket/video_9x16.mp4", "-frames:v", "1", H + "/paket/thumbnail.png"]);
   tulis(H + "/paket/judul.txt", [j1, str(m.judul2)].filter(Boolean).join("\n") + "\n");
