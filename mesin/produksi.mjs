@@ -28,7 +28,7 @@ const AKS = ["topi", "kacamata", "dasi", "tas", "rambut"];
 const TRANSISI = ["sapu", "geser", "zoom", "fade"];
 
 if (!["stickman", "elegan", "episodes"].includes(SKILL)) { console.error("SKILL tidak dikenal: " + SKILL); process.exit(1); }
-if (!K) { console.error("GEMINI_API_KEY belum ada di Settings → Secrets → Actions"); process.exit(1); }
+// GEMINI_API_KEY opsional: tanpa kunci, produksi memakai mode lokal gratis.
 
 const baca = (f) => {
   if (!existsSync(f)) throw new Error(`Berkas tidak ditemukan: ${f}`);
@@ -232,6 +232,14 @@ async function json(prompt, ulang = 3) {
 async function riset() {
   const rw = existsSync("mesin/riwayat.json") ? baca("mesin/riwayat.json") : [];
   const pernah = rw.map((x) => (typeof x === "string" ? x : x.judul)).slice(-60);
+  if (!K) {
+    const pilihan = SKILL === "stickman" ? ["Mengapa kebiasaan kecil membentuk masa depan", "Cara mengelola waktu dengan lebih bijak", "Mengapa fokus lebih penting daripada multitasking", "Belajar dari kegagalan tanpa menyerah"] : ["Menjaga hati tetap tenang di tengah kesibukan", "Nilai kejujuran dalam kehidupan sehari-hari", "Mengapa ilmu perlu diamalkan", "Belajar bersyukur tanpa berhenti berusaha"];
+    const topik = str(process.env.TOPIK) || pilihan[rw.length % pilihan.length];
+    const fakta = ["Topik ini dibahas melalui pengalaman sehari-hari tanpa klaim angka yang belum diverifikasi.", "Perubahan yang bertahan memerlukan tujuan jelas dan langkah realistis.", "Kebiasaan dapat dievaluasi dari dampaknya pada waktu, perhatian, dan hubungan.", "Keadaan setiap orang berbeda sehingga satu cara tidak selalu cocok untuk semua.", "Langkah kecil yang konsisten dapat menjadi awal perbaikan."];
+    tulis(H + "/topik.json", { topik, judul: topik, kategori: "Refleksi dan edukasi", skill: SKILL, menit: MENIT, fakta, sumber: [], berdasar_web: false, mode: "lokal-gratis" });
+    ringkas("## Mode lokal gratis\nTidak memakai API eksternal. Materi bersifat reflektif, bukan hasil riset web.");
+    return;
+  }
   let topik = str(process.env.TOPIK);
   let kat = "Khusus";
   if (!topik) {
@@ -368,6 +376,15 @@ function ragam(isi) {
 
 async function naskah() {
   const t = baca(H + "/topik.json");
+  if (!K) {
+    const templates = ["Pernahkah kita memikirkan bahwa {topik} dekat dengan keputusan setiap hari?", "Perubahan tidak selalu dimulai dari sesuatu yang besar, tetapi dari kesadaran melihat keadaan dengan jujur.", "Perhatikan kebiasaan kita. Hal yang dilakukan berulang kali perlahan membentuk arah kehidupan.", "Kita tidak harus mengubah semuanya sekaligus. Pilih satu langkah yang masuk akal dan bisa dijaga.", "Saat hasil belum terlihat, evaluasi prosesnya. Jangan buru-buru menyimpulkan usaha kita sia-sia.", "Lingkungan juga berpengaruh. Susun keadaan yang membantu kita mengambil pilihan lebih baik.", "Jika melakukan kesalahan, akui dan perbaiki. Kesalahan bukan alasan untuk berhenti belajar.", "Berikan waktu untuk memahami sebab dan akibat sebelum mengambil keputusan penting.", "Ukurlah kemajuan dari tindakan nyata, bukan hanya niat atau rencana.", "Pada akhirnya, {topik} mengajak kita lebih sadar dan konsisten menjalani hari."];
+    const bagian = [];
+    for (let b = 0; b < MENIT; b++) bagian.push(templates.map((x, i) => ({ tipe: ["tokoh","ikon","kata","jalan","kartu","angka","tokoh","centang","timbangan","kata"][i], kalimat: [x.replaceAll("{topik}", t.topik.toLowerCase())], latar: ["hitam","biru","ungu","krem","hijau"][i % 5], transisi: ["fade","zoom","geser","sapu"][i % 4], tokoh: [{ pose: ["pikir","jelaskan","jalan","senang"][i % 4], warna: "putih", aksesori: i % 3 === 0 ? ["tas"] : [] }], ikon: ["lampu","jam","buku","bendera","hati","grafik_naik","orang","centang","timbangan","bintang"][i], kata: i === 2 ? "SADAR" : i === 9 ? "KONSISTEN" : "", daftar: i === 7 ? ["Mulai dari satu langkah","Evaluasi berkala"] : [], kunci: ["pilihan"] })));
+    const data = { skill: SKILL, judul: t.judul, judul2: t.judul, penutup: "Mulailah dari satu langkah baik, lalu jaga konsistensinya.", bagian };
+    tulis(H + "/naskah.json", data);
+    ringkas("## Naskah mode lokal gratis\n" + bagian.flat().length + " adegan dibuat tanpa API eksternal.");
+    return;
+  }
   const fakta = t.fakta.map((x, i) => `${i + 1}. ${x}`).join("\n");
   const nBag = MENIT;
   const target = KPM;
@@ -470,6 +487,11 @@ function selaras(kal, dur, sil) {
 }
 
 async function tts(kalimat, nama) {
+  if (!K) {
+    const out = `${H}/${nama}.wav`;
+    wajib("espeak-ng", ["-v", "id", "-s", SKILL === "elegan" ? "138" : "150", "-a", "175", "-w", out, kalimat.join(" ")]);
+    return out;
+  }
   const r = await gem(M_SUARA, {
     contents: [{ parts: [{ text: GAYA + "\n" + kalimat.join("\n") }] }],
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: SUARA } } } },
