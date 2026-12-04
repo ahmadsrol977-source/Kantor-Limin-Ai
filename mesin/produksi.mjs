@@ -632,7 +632,62 @@ function cek() {
   tulis("mesin/riwayat.json", rw.slice(-300));
 }
 
-async function gambar() { console.log("Mode visual lokal: adegan stickman vektor disiapkan oleh renderer; tidak memakai API gambar atau layanan berbayar."); }
+async function gambar() {
+  const plan = baca(H + "/plan.json");
+  if (SKILL !== "stickman") {
+    console.log("Visual Director khusus mode stickman; mode lain dilewati.");
+    return;
+  }
+  const ringkasAdegan = plan.adegan.map((s, i) => ({
+    i, kalimat: (s.kalimat || []).join(" ").slice(0, 220),
+    tipe: s.tipe, tokoh: (s.tokoh || []).map((t) => t.pose), latar: s.latar
+  }));
+  let desain = [];
+  if (K) {
+    try {
+      const hasil = await json(
+        "Bertindak sebagai sutradara animasi 2D cinematic profesional. Rancang blocking visual untuk setiap adegan video vertikal 9:16. " +
+        "Jangan membuat slideshow, kartu, ikon, hologram, atau teks dekoratif. Utamakan dunia nyata yang punya kedalaman, foreground, midground, background, " +
+        "dan aksi karakter yang jelas. Pertahankan urutan dan jumlah indeks adegan persis. Pilih lokasi dari: kamar, kelas, perpustakaan, kantor, warung, " +
+        "jalan_kota, halte, pasar, taman, lapangan, halaman_masjid, rumah. Waktu: pagi, siang, sore, malam. Cuaca: cerah, mendung, gerimis, kabut. " +
+        "Shot: wide, medium, close, low, over_shoulder. Kamera: push, pull, pan_left, pan_right, tilt, handheld, static. " +
+        "Gerak: walk, run, talk, turn, point, sit, react, look, gesture. Properti hanya pilih dari: meja, kursi, pohon, lampu, jendela, pintu, bangku, " +
+        "mobil, gedung, rak_buku, pot, lampu_jalan, papan_tulis, cangkir, tas. " +
+        "Variasikan lokasi, shot, gerak, dan kamera sesuai makna kalimat; jangan mengulang komposisi berturut-turut. " +
+        "Balas JSON tepat berbentuk {\\"adegan\\":[{\\"i\\":0,\\"lokasi\\":\\"jalan_kota\\",\\"waktu\\":\\"sore\\",\\"cuaca\\":\\"cerah\\",\\"shot\\":\\"wide\\",\\"kamera\\":\\"push\\",\\"gerak\\":\\"walk\\",\\"properti\\":[\\"gedung\\",\\"lampu_jalan\\"]}]} " +
+        "Data adegan:\\n" + JSON.stringify(ringkasAdegan)
+      );
+      desain = Array.isArray(hasil.adegan) ? hasil.adegan : [];
+      console.log("Gemini Visual Director menghasilkan", desain.length, "rancangan adegan.");
+    } catch (e) {
+      console.log("Visual Director Gemini tidak tersedia; memakai arahan visual lokal:", e.message);
+    }
+  }
+  const lokasi = ["jalan_kota", "kelas", "taman", "warung", "perpustakaan", "halte", "rumah", "lapangan"];
+  const shot = ["wide", "medium", "close", "over_shoulder"];
+  const kamera = ["push", "pan_left", "pull", "pan_right"];
+  const gerak = ["walk", "talk", "gesture", "look"];
+  const waktu = ["pagi", "siang", "sore", "malam"];
+  const cuaca = ["cerah", "mendung", "gerimis"];
+  const props = ["pohon", "lampu", "jendela", "bangku", "gedung", "meja", "kursi", "lampu_jalan", "rak_buku"];
+  plan.adegan = plan.adegan.map((s, i) => {
+    const d = desain.find((x) => +x.i === i) || {};
+    const safe = (v, arr, fallback) => arr.includes(v) ? v : fallback;
+    const properti = Array.isArray(d.properti) ? d.properti.filter((x) => props.includes(x)).slice(0, 4) : [];
+    return { ...s, visual: {
+      lokasi: safe(d.lokasi, lokasi, lokasi[i % lokasi.length]),
+      waktu: safe(d.waktu, waktu, waktu[i % waktu.length]),
+      cuaca: safe(d.cuaca, cuaca, "cerah"),
+      shot: safe(d.shot, shot, shot[i % shot.length]),
+      kamera: safe(d.kamera, kamera, kamera[i % kamera.length]),
+      gerak: safe(d.gerak, gerak, gerak[i % gerak.length]),
+      properti: properti.length ? properti : [props[i % props.length]]
+    }};
+  });
+  tulis(H + "/plan.json", plan);
+  tulis(H + "/visual.json", { director: K ? "Gemini" : "local", adegan: plan.adegan.map((s) => s.visual) });
+  ringkas("## Visual Director\\n" + plan.adegan.length + " adegan diberi arahan lokasi, komposisi kamera, gerak, cuaca, dan properti. Sumber: " + (K ? "Gemini + renderer lokal" : "renderer lokal") + ".");
+}
 
 const T = { riset, naskah, suara, render, paket, cek, gambar };
 
