@@ -288,7 +288,8 @@ def main():
     scene.cycles.device="CPU"; scene.cycles.samples=6; scene.cycles.use_denoising=True
     scene.cycles.max_bounces=3; scene.cycles.diffuse_bounces=1
     scene.cycles.glossy_bounces=1; scene.cycles.transmission_bounces=0
-    scene.cycles.caustics_reflective=False; scene.cycles.caustics_refractive=False
+    if hasattr(scene.cycles,"caustics_reflective"): scene.cycles.caustics_reflective=False
+    if hasattr(scene.cycles,"caustics_refractive"): scene.cycles.caustics_refractive=False
     scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=100
     scene.render.fps=FPS
     scene.render.image_settings.file_format="FFMPEG"
