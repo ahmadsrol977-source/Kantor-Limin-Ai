@@ -382,10 +382,13 @@ def main():
     scene.frame_start=1; scene.frame_end=int(total*FPS)
     # Keep animated motion smooth and avoid overshooting at scene cuts.
     for ob in bpy.data.objects:
-        if ob.animation_data and ob.animation_data.action:
-            for fc in ob.animation_data.action.fcurves:
-                for kp in fc.keyframe_points:
-                    kp.interpolation="CONSTANT" if fc.data_path == "hide_render" else "BEZIER"
+        action = ob.animation_data.action if ob.animation_data else None
+        # Blender 5.x uses layered Actions and no longer exposes action.fcurves
+        # on every Action. Preserve compatibility with legacy Actions when present;
+        # boolean hide_render channels are discrete and do not need manual easing.
+        for fc in getattr(action, "fcurves", ()) if action else ():
+            for kp in fc.keyframe_points:
+                kp.interpolation = "BEZIER"
     scene.frame_set(1)
     silent=os.path.join(tempfile.gettempdir(),"ank_3d_silent.mp4")
     scene.render.filepath=os.path.join(frame_dir,"frame_")
