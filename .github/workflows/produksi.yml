@@ -37,6 +37,9 @@ jobs:
     timeout-minutes: 120
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Headless Mesa/EGL agar Blender Eevee dapat merender di GitHub Actions tanpa GPU.
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      EGL_PLATFORM: surfaceless
       TOPIK: ${{ inputs.topik }}
       GAMBAR: ${{ inputs.gambar }}
       SKILL: stickman
@@ -56,7 +59,7 @@ jobs:
       - name: Siapkan FFmpeg, Python dan font
         run: |
           sudo apt-get update -y > /dev/null
-          sudo apt-get install -y blender ffmpeg python3-numpy python3-pil fonts-dejavu-core espeak-ng > /dev/null
+          sudo apt-get install -y blender ffmpeg python3-numpy python3-pil fonts-dejavu-core espeak-ng libegl1 libgl1 libgles2 libgbm1 libgl1-mesa-dri > /dev/null
           blender --version | head -n 1
           mkdir -p mesin/fonts
           G=https://github.com/google/fonts/raw/main/ofl
