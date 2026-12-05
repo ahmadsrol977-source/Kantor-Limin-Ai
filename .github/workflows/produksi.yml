@@ -14,7 +14,7 @@ on:
       skill:
         description: Pilih skill editing
         type: choice
-        options: ["stickman", "elegan"]
+        options: ["stickman"]
         default: "stickman"
       menit:
         description: Durasi video (menit, 1-10)
@@ -34,7 +34,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       TOPIK: ${{ inputs.topik }}
       GAMBAR: ${{ inputs.gambar }}
-      SKILL: ${{ inputs.skill || 'stickman' }}
+      SKILL: stickman
       MENIT: ${{ inputs.menit || '1' }}
       FONT_DIR: ${{ github.workspace }}/mesin/fonts
       GH_TOKEN: ${{ github.token }}
