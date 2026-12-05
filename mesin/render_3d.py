@@ -293,8 +293,14 @@ def main():
     scene=bpy.context.scene
     # Eevee keeps the scene fully 3D while avoiding the multi-second-per-frame
     # Cycles CPU cost on GitHub-hosted runners.
-    scene.render.engine="BLENDER_EEVEE_NEXT"
-    if hasattr(scene, "eevee"):
+    engine_ids={item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in engine_ids:
+        scene.render.engine="BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in engine_ids:
+        scene.render.engine="BLENDER_EEVEE"
+    else:
+        raise SystemExit("Blender tidak menyediakan Eevee; engine tersedia: "+", ".join(sorted(engine_ids)))
+    if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
         scene.eevee.taa_render_samples=16
     scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
     scene.render.fps=FPS
