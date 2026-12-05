@@ -593,8 +593,22 @@ function render() {
       r = sh("python3", ["mesin/render_skill.py", SKILL, H + "/plan.json", "--audio", H + "/suara.wav", "--out", out], { stdio: "inherit" });
     }
   }
+  // Blender dapat terminar dengan status 0 walau skrip Python di dalamnya
+  // gagal. Jangan lanjut ke ffprobe/paket jika MP4 tidak benar-benar terbentuk.
   if (r.status !== 0) throw new Error("Render gagal (lihat log di atas).");
-  console.log("Video selesai:", durasiFile(out).toFixed(1), "detik");
+  if (!existsSync(out) || statSync(out).size < 200000) {
+    throw new Error("Renderer berhenti tanpa menghasilkan MP4 yang valid. Periksa traceback Blender di log; tahap paket dihentikan agar tidak menutupi penyebab utama.");
+  }
+  let durasi;
+  try {
+    durasi = durasiFile(out);
+  } catch (e) {
+    throw new Error("MP4 hasil render tidak dapat dibaca ffprobe: " + e.message);
+  }
+  if (!Number.isFinite(durasi) || durasi < 5) {
+    throw new Error("MP4 hasil render tidak valid atau terlalu pendek (" + durasi + " detik).");
+  }
+  console.log("Video selesai:", durasi.toFixed(1), "detik");
 }
 
 // ---------------------------------------------------------------- 5. PAKET
