@@ -292,11 +292,18 @@ def main():
     if hasattr(scene.cycles,"caustics_refractive"): scene.cycles.caustics_refractive=False
     scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=100
     scene.render.fps=FPS
-    scene.render.image_settings.file_format="FFMPEG"
-    scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"
-    scene.render.ffmpeg.constant_rate_factor="HIGH"; scene.render.ffmpeg.ffmpeg_preset="GOOD"
-    scene.render.filepath=os.path.join(tempfile.gettempdir(),"ank_3d_silent")
+    # Render to PNG frames: some Blender builds (including certain 5.x CI builds)
+    # are compiled without the FFmpeg image-output enum. Encode the frames with
+    # the system ffmpeg binary after Blender finishes.
+    frame_dir=os.path.join(tempfile.gettempdir(),"ank_3d_frames")
+    os.makedirs(frame_dir,exist_ok=True)
+    for old in os.listdir(frame_dir):
+        if old.startswith("frame_") and old.endswith(".png"):
+            try: os.remove(os.path.join(frame_dir,old))
+            except OSError: pass
+    scene.render.image_settings.file_format="PNG"
     scene.render.image_settings.color_mode="RGB"
+    scene.render.filepath=os.path.join(frame_dir,"frame_")
     scene.view_settings.view_transform="Standard"
     scene.view_settings.exposure=0
     scene.view_settings.gamma=1
@@ -381,14 +388,18 @@ def main():
                     kp.interpolation="CONSTANT" if fc.data_path == "hide_render" else "BEZIER"
     scene.frame_set(1)
     silent=os.path.join(tempfile.gettempdir(),"ank_3d_silent.mp4")
-    scene.render.filepath=os.path.join(tempfile.gettempdir(),"ank_3d_silent")
-    print("ANK 3D: rendering %d frames at %dx%d" % (scene.frame_end,W,H),flush=True)
+    scene.render.filepath=os.path.join(frame_dir,"frame_")
+    print("ANK 3D: rendering %d frame PNG pada %dx%d" % (scene.frame_end,W,H),flush=True)
     bpy.ops.render.render(animation=True)
-    if not os.path.exists(silent):
-        # Blender may append a different extension depending on build.
-        candidates=[scene.render.filepath+".mp4",scene.render.filepath+".m4v"]
-        silent=next((x for x in candidates if os.path.exists(x)),silent)
-    if not os.path.exists(silent): raise SystemExit("Blender tidak menghasilkan video 3D.")
+    first_frame=os.path.join(frame_dir,"frame_%04d.png" % scene.frame_start)
+    if not os.path.exists(first_frame):
+        raise SystemExit("Blender tidak menghasilkan frame PNG: "+first_frame)
+    encode=["ffmpeg","-y","-v","error","-framerate",str(FPS),"-start_number",str(scene.frame_start),
+            "-i",os.path.join(frame_dir,"frame_%04d.png"),"-frames:v",str(scene.frame_end),
+            "-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-movflags","+faststart",silent]
+    print("ANK 3D: menggabungkan frame PNG menjadi video sementara",flush=True)
+    subprocess.run(encode,check=True)
+    if not os.path.exists(silent): raise SystemExit("FFmpeg tidak menghasilkan video 3D sementara.")
     srt=os.path.join(tempfile.gettempdir(),"ank_subtitles.srt")
     make_srt(plan,srt,total)
     vf="scale=1080:1920:flags=lanczos,subtitles='%s':force_style='FontName=DejaVu Sans,FontSize=42,Bold=1,Outline=3,Shadow=1,Alignment=2,MarginV=250'" % srt.replace("\\","/")
