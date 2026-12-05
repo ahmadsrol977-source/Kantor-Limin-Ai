@@ -279,6 +279,13 @@ def main():
     scenes=plan.get("adegan") or []
     if not scenes: raise SystemExit("plan.json tidak memiliki adegan")
     duration=float(plan.get("durasi",0))
+    test_seconds=int(os.environ.get("ANK_TEST_SECONDS","0") or "0")
+    if test_seconds>0:
+        duration=min(duration,float(test_seconds))
+        plan["durasi"]=duration
+        scenes=[sc for sc in scenes if float(sc.get("start",0))<duration]
+        plan["adegan"]=scenes
+        print("ANK UJI: render dibatasi menjadi %.1f detik" % duration,flush=True)
     if duration<=0: raise SystemExit("Durasi plan tidak valid")
     total=duration+3.0
     # Clear default scene.
