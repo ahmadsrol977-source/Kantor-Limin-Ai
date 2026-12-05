@@ -6,8 +6,8 @@ Stylized 3D characters, scene geometry, animated blocking and cinematic lighting
 import bpy, sys, os, json, math, subprocess, tempfile
 from mathutils import Vector
 
-FPS = 30
-W, H = 720, 1280
+FPS = 15
+W, H = 360, 640
 ROOT = os.path.abspath(os.getcwd())
 
 def args_after_dash():
@@ -191,6 +191,8 @@ def look_at(obj, target):
 def area_light(name, loc, energy, color, size, target=(0,0,1)):
     bpy.ops.object.light_add(type="AREA", location=loc)
     o=bpy.context.object; o.name=name; o.data.energy=energy; o.data.color=color; o.data.shape="DISK"; o.data.size=size
+    # Disable costly real-time shadows on software-rendered CI; retain three-point lighting.
+    if hasattr(o.data, "use_shadow"): o.data.use_shadow=False
     look_at(o,target)
     return o
 
@@ -301,8 +303,10 @@ def main():
     else:
         raise SystemExit("Blender tidak menyediakan Eevee; engine tersedia: "+", ".join(sorted(engine_ids)))
     if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
-        scene.eevee.taa_render_samples=16
-    scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
+        scene.eevee.taa_render_samples=4
+    # CPU-only GitHub runners are very slow at high pixel counts. Render a clean
+    # 360x640 3D master at 15 fps, then upscale and conform to 30 fps in FFmpeg.
+    scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=100
     scene.render.fps=FPS
     # Render to PNG frames: some Blender builds (including certain 5.x CI builds)
     # are compiled without the FFmpeg image-output enum. Encode the frames with
@@ -411,14 +415,13 @@ def main():
         raise SystemExit("Blender tidak menghasilkan frame PNG: "+first_frame)
     encode=["ffmpeg","-y","-v","error","-framerate",str(FPS),"-start_number",str(scene.frame_start),
             "-i",os.path.join(frame_dir,"frame_%04d.png"),"-frames:v",str(scene.frame_end),
-            "-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-movflags","+faststart",silent]
+            "-vf","fps=30,scale=720:1280:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-movflags","+faststart",silent]
     print("ANK 3D: menggabungkan frame PNG menjadi video sementara",flush=True)
     subprocess.run(encode,check=True)
     if not os.path.exists(silent): raise SystemExit("FFmpeg tidak menghasilkan video 3D sementara.")
     srt=os.path.join(tempfile.gettempdir(),"ank_subtitles.srt")
     make_srt(plan,srt,total)
-    vf="scale=1080:1920:flags=lanczos,subtitles='%s':force_style='FontName=DejaVu Sans,FontSize=42,Bold=1,Outline=3,Shadow=1,Alignment=2,MarginV=250'" % srt.replace("\\","/")
-    cmd=["ffmpeg","-y","-v","error","-i",silent,"-i",audio_path,"-vf",vf,"-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-af","apad","-t","%.2f"%total,"-c:a","aac","-b:a","192k","-movflags","+faststart",out_path]
+    cmd=["ffmpeg","-y","-v","error","-i",silent,"-i",audio_path,"-vf","fps=30,scale=1080:1920:flags=lanczos,subtitles='%s':force_style='FontName=DejaVu Sans,FontSize=42,Bold=1,Outline=3,Shadow=1,Alignment=2,MarginV=250'" % srt.replace("\\","/"),"-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-af","apad","-t","%.2f"%total,"-c:a","aac","-b:a","192k","-movflags","+faststart",out_path]
     print("ANK 3D: menyatukan subtitle dan narasi",flush=True)
     subprocess.run(cmd,check=True)
     print("ANK 3D selesai:",out_path,flush=True)
