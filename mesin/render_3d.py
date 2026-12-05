@@ -367,9 +367,9 @@ def main():
                 root.scale=(.001,.001,.001); root.keyframe_insert(data_path="scale",frame=max(1,sf-1))
                 root.scale=(.001,.001,.001); root.keyframe_insert(data_path="scale",frame=ef+1)
         shot=str(visual.get("shot") or "medium")
-        dist={"wide":11.5,"medium":9.0,"close":7.0,"low":9.3,"over_shoulder":8.2}.get(shot,9.0)
+        dist={"wide":8.0,"medium":6.8,"close":5.2,"low":7.0,"over_shoulder":6.0}.get(shot,6.8)
         # Lensa ditentukan oleh arahan sutradara per adegan, dengan fallback menurut shot.
-        lens=float(visual.get("lensa") or {"wide":24,"medium":35,"close":85,"low":35,"over_shoulder":50}.get(shot,35))
+        lens=float(visual.get("lensa") or {"wide":35,"medium":50,"close":70,"low":50,"over_shoulder":50}.get(shot,50))
         cam.data.lens=lens
         cam.data.keyframe_insert(data_path="lens",frame=sf)
         cam.data.keyframe_insert(data_path="lens",frame=ef)
@@ -414,7 +414,7 @@ def main():
     if not os.path.exists(first_frame):
         raise SystemExit("Blender tidak menghasilkan frame PNG: "+first_frame)
     encode=["ffmpeg","-y","-v","error","-framerate",str(FPS),"-start_number",str(scene.frame_start),
-            "-i",os.path.join(frame_dir,"frame_%04d.png"),"-frames:v",str(scene.frame_end),
+            "-i",os.path.join(frame_dir,"frame_%04d.png"),
             "-vf","fps=30,scale=720:1280:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-movflags","+faststart",silent]
     print("ANK 3D: menggabungkan frame PNG menjadi video sementara",flush=True)
     subprocess.run(encode,check=True)
