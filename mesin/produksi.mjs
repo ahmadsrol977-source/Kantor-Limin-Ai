@@ -582,7 +582,16 @@ function render() {
   } else {
     const plan = baca(H + "/plan.json");
     if (!Array.isArray(plan.adegan) || !plan.adegan.length) throw new Error("plan.json tidak memiliki adegan.");
-    r = sh("python3", ["mesin/render_skill.py", SKILL, H + "/plan.json", "--audio", H + "/suara.wav", "--out", out], { stdio: "inherit" });
+    if (SKILL === "stickman" && process.env.RENDER_ENGINE !== "2d") {
+      console.log("ANK STUDIO: memakai Blender 3D cinematic renderer (CPU).");
+      r = sh("blender", ["-b", "--python", "mesin/render_3d.py", "--", H + "/plan.json", H + "/suara.wav", out], {
+        stdio: "inherit",
+        env: { ...process.env, BLENDER_USER_CONFIG: "/tmp/ank-blender-config", BLENDER_USER_SCRIPTS: "/tmp/ank-blender-scripts" }
+      });
+    } else {
+      console.log("ANK STUDIO: memakai renderer 2D.");
+      r = sh("python3", ["mesin/render_skill.py", SKILL, H + "/plan.json", "--audio", H + "/suara.wav", "--out", out], { stdio: "inherit" });
+    }
   }
   if (r.status !== 0) throw new Error("Render gagal (lihat log di atas).");
   console.log("Video selesai:", durasiFile(out).toFixed(1), "detik");
