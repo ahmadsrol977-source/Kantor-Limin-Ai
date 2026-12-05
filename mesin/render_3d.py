@@ -204,10 +204,10 @@ def scene_environment(loc, start, end, props):
     add(cube("Set floor",(0,1,-.18),(18,24,.3),floor_mat,.08))
     if loc in ("jalan_kota","halte","pasar"):
         for side in (-1,1):
-            for i in range(4):
+            for i in range(3):
                 xx=side*(3.4+i*.9); yy=2.5+i*2.2; hh=3.0+(i%3)*1.2
                 add(cube("City building",(xx,yy,hh/2-.05),(1.15,1.25,hh),BLUE if i%2 else DARK,.07))
-                for z in range(1,int(hh*1.5)):
+                for z in (1, 2, 3):
                     for wx in (-.28,.28):
                         add(cube("Lit window",(xx+wx,yy-.635,z*.62),( .18,.025,.25),GLASS,.015))
             add(cylinder("Street lamp",(side*2.5,1.8,2.15),.045,4.3,GOLD))
