@@ -334,6 +334,10 @@ def main():
                 actor=actors[slot]
                 pose=str(actor.get("pose") or "diam")
                 move=str(visual.get("gerak") or "")
+                emotion=str(visual.get("emosi") or "tenang")
+                # Emosi sutradara memengaruhi bahasa tubuh bila adegan bukan aksi berpindah tempat.
+                if move not in ("walk","run") and pose in ("diam","jelaskan"):
+                    pose={"cemas":"kaget","sedih":"sedih","marah":"tunjuk","terkejut":"kaget","berpikir":"pikir","senang":"senang"}.get(emotion,pose)
                 animate_rig(rig,sf,ef,xs[slot],slot,pose,move)
             else:
                 root=rig["root"]
@@ -342,7 +346,10 @@ def main():
         shot=str(visual.get("shot") or "medium")
         dist={"wide":11.5,"medium":9.0,"close":7.0,"low":9.3,"over_shoulder":8.2}.get(shot,9.0)
         # Lensa ditentukan oleh arahan sutradara per adegan, dengan fallback menurut shot.
-        cam.data.lens=float(visual.get("lensa") or {"wide":24,"medium":35,"close":85,"low":35,"over_shoulder":50}.get(shot,35))
+        lens=float(visual.get("lensa") or {"wide":24,"medium":35,"close":85,"low":35,"over_shoulder":50}.get(shot,35))
+        cam.data.lens=lens
+        cam.data.keyframe_insert(data_path="lens",frame=sf)
+        cam.data.keyframe_insert(data_path="lens",frame=ef)
         camera_move=str(visual.get("kamera") or "push")
         pan=({"pan_left":-.8,"pan_right":.8}.get(camera_move,0))
         loc_cam=(pan,-dist,3.0 if shot!="low" else 1.9)
