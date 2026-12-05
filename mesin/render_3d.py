@@ -25,8 +25,10 @@ def mat(name, color, rough=0.55, metal=0.0, emission=0.0):
     bs.inputs["Roughness"].default_value = rough
     bs.inputs["Metallic"].default_value = metal
     if emission:
-        bs.inputs["Emission Color"].default_value = (*color, 1)
-        bs.inputs["Emission Strength"].default_value = emission
+        em = bs.inputs.get("Emission Color") or bs.inputs.get("Emission")
+        if em: em.default_value = (*color, 1)
+        strength = bs.inputs.get("Emission Strength")
+        if strength: strength.default_value = emission
     return m
 
 INK = mat("Midnight ink", (0.025, 0.045, 0.075), .35)
@@ -283,7 +285,10 @@ def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     scene=bpy.context.scene
     scene.render.engine="CYCLES"
-    scene.cycles.device="CPU"; scene.cycles.samples=8; scene.cycles.use_denoising=True
+    scene.cycles.device="CPU"; scene.cycles.samples=6; scene.cycles.use_denoising=True
+    scene.cycles.max_bounces=3; scene.cycles.diffuse_bounces=1
+    scene.cycles.glossy_bounces=1; scene.cycles.transmission_bounces=0
+    scene.cycles.caustics_reflective=False; scene.cycles.caustics_refractive=False
     scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=100
     scene.render.fps=FPS
     scene.render.image_settings.file_format="FFMPEG"
@@ -292,7 +297,6 @@ def main():
     scene.render.filepath=os.path.join(tempfile.gettempdir(),"ank_3d_silent")
     scene.render.image_settings.color_mode="RGB"
     scene.view_settings.view_transform="Standard"
-    scene.view_settings.look="Medium High Contrast"
     scene.view_settings.exposure=0
     scene.view_settings.gamma=1
     scene.render.threads_mode="FIXED"; scene.render.threads=2
@@ -353,7 +357,7 @@ def main():
     # 3D closing title for the final three seconds.
     bpy.ops.object.text_add(location=(0,-.25,1.55), rotation=(math.radians(90),0,0))
     title=bpy.context.object; title.name="ANK STUDIO closing title"; title.data.body="ANK STUDIO"
-    title.data.align_x="CENTER"; title.data.align_y="CENTER"; title.data.size=.62; title.data.extrude=.012
+    title.data.align_x="CENTER"; title.data.align_y="CENTER"; title.data.size=.38; title.data.extrude=.012
     title.data.materials.append(GOLD)
     title.hide_render=True; title.keyframe_insert(data_path="hide_render",frame=max(1,int(duration*FPS)))
     title.hide_render=False; title.keyframe_insert(data_path="hide_render",frame=int((duration+.3)*FPS))
@@ -364,7 +368,7 @@ def main():
         if ob.animation_data and ob.animation_data.action:
             for fc in ob.animation_data.action.fcurves:
                 for kp in fc.keyframe_points:
-                    kp.interpolation="BEZIER"
+                    kp.interpolation="CONSTANT" if fc.data_path == "hide_render" else "BEZIER"
     scene.frame_set(1)
     silent=os.path.join(tempfile.gettempdir(),"ank_3d_silent.mp4")
     scene.render.filepath=os.path.join(tempfile.gettempdir(),"ank_3d_silent")
