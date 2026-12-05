@@ -341,6 +341,8 @@ def main():
                 root.scale=(.001,.001,.001); root.keyframe_insert(data_path="scale",frame=ef+1)
         shot=str(visual.get("shot") or "medium")
         dist={"wide":11.5,"medium":9.0,"close":7.0,"low":9.3,"over_shoulder":8.2}.get(shot,9.0)
+        # Lensa ditentukan oleh arahan sutradara per adegan, dengan fallback menurut shot.
+        cam.data.lens=float(visual.get("lensa") or {"wide":24,"medium":35,"close":85,"low":35,"over_shoulder":50}.get(shot,35))
         camera_move=str(visual.get("kamera") or "push")
         pan=({"pan_left":-.8,"pan_right":.8}.get(camera_move,0))
         loc_cam=(pan,-dist,3.0 if shot!="low" else 1.9)
