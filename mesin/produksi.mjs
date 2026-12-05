@@ -655,15 +655,18 @@ async function gambar() {
   if (K) {
     try {
       const hasil = await json(
-        "Bertindak sebagai sutradara animasi 2D cinematic profesional. Rancang blocking visual untuk setiap adegan video vertikal 9:16. " +
-        "Jangan membuat slideshow, kartu, ikon, hologram, atau teks dekoratif. Utamakan dunia nyata yang punya kedalaman, foreground, midground, background, " +
-        "dan aksi karakter yang jelas. Pertahankan urutan dan jumlah indeks adegan persis. Pilih lokasi dari: kamar, kelas, perpustakaan, kantor, warung, " +
-        "jalan_kota, halte, pasar, taman, lapangan, halaman_masjid, rumah. Waktu: pagi, siang, sore, malam. Cuaca: cerah, mendung, gerimis, kabut. " +
+        "Bertindak sebagai HEAD DIRECTOR film animasi 3D realistis kelas profesional, bukan pembuat slideshow. Sutradarai setiap adegan vertikal 9:16 sebagai potongan film yang hidup. " +
+        "Untuk SETIAP indeks, tentukan aksi fisik yang terbaca jelas, tujuan/niat karakter, emosi wajah dan tubuh, interaksi dengan tokoh lain atau benda, posisi karakter di ruang, serta perubahan visual dari adegan sebelumnya. " +
+        "Bangun blocking sinematik: foreground, midground, background, kedalaman ruang, skala objek yang masuk akal, garis pandang, arah gerak, dan ruang kosong untuk subtitle. " +
+        "Jaga kontinuitas: pakaian/identitas tokoh konsisten, arah datang-pergi masuk akal, properti tidak berpindah tanpa sebab, waktu dan lokasi berubah hanya jika cerita memerlukannya. " +
+        "Hindari pose diam berulang, gerak generik, karakter menghadap kamera terus-menerus, adegan tanpa sebab-akibat, teks dekoratif, kartu, ikon, hologram, dan transisi acak. " +
+        "Pilih lokasi dari: kamar, kelas, perpustakaan, kantor, warung, jalan_kota, halte, pasar, taman, lapangan, halaman_masjid, rumah. Waktu: pagi, siang, sore, malam. Cuaca: cerah, mendung, gerimis, kabut. " +
         "Shot: wide, medium, close, low, over_shoulder. Kamera: push, pull, pan_left, pan_right, tilt, handheld, static. " +
-        "Gerak: walk, run, talk, turn, point, sit, react, look, gesture. Properti hanya pilih dari: meja, kursi, pohon, lampu, jendela, pintu, bangku, " +
-        "mobil, gedung, rak_buku, pot, lampu_jalan, papan_tulis, cangkir, tas. " +
-        "Variasikan lokasi, shot, gerak, dan kamera sesuai makna kalimat; jangan mengulang komposisi berturut-turut. " +
-        "Balas JSON valid dengan satu properti bernama adegan. Setiap item adegan wajib memiliki i, lokasi, waktu, cuaca, shot, kamera, gerak, dan properti. Jangan sertakan markdown atau teks di luar JSON. " +
+        "Gerak: walk, run, talk, turn, point, sit, react, look, gesture. Emosi: tenang, senang, cemas, sedih, marah, terkejut, berpikir. " +
+        "Lensa: 24, 35, 50, 85. Cahaya: pagi_lembut, siang_alami, senja_hangat, malam_kontras, interior_hangat, mendung_dingin. " +
+        "Properti hanya pilih dari: meja, kursi, pohon, lampu, jendela, pintu, bangku, mobil, gedung, rak_buku, pot, lampu_jalan, papan_tulis, cangkir, tas. " +
+        "Jangan mengulang shot, gerak, kamera, atau komposisi pada dua adegan berurutan kecuali ada alasan dramatis. Puncak cerita harus punya framing dan aksi paling kuat; adegan tenang diberi ruang bernapas. " +
+        "Balas JSON valid dengan satu properti bernama adegan. Setiap item wajib punya i, lokasi, waktu, cuaca, shot, kamera, gerak, emosi, blocking, lensa, cahaya, aksi, dan properti. aksi maksimal 14 kata; blocking maksimal 12 kata. Jangan sertakan markdown atau teks di luar JSON. " +
         "Data adegan:\\n" + JSON.stringify(ringkasAdegan)
       );
       desain = Array.isArray(hasil.adegan) ? hasil.adegan : [];
@@ -693,7 +696,12 @@ async function gambar() {
       shot: safe(d.shot, shot, shot[i % shot.length]),
       kamera: safe(d.kamera, kamera, kamera[i % kamera.length]),
       gerak: gerakAman,
-      properti: properti.length ? properti : [props[i % props.length]]
+      properti: properti.length ? properti : [props[i % props.length]],
+      emosi: ["tenang","senang","cemas","sedih","marah","terkejut","berpikir"].includes(d.emosi) ? d.emosi : "tenang",
+      blocking: str(d.blocking).slice(0, 120) || "karakter berada alami di ruang adegan",
+      aksi: str(d.aksi).slice(0, 160) || "melakukan aksi yang sesuai dengan narasi",
+      lensa: [24,35,50,85].includes(+d.lensa) ? +d.lensa : ({wide:24,medium:35,close:85,over_shoulder:50,low:35}[safe(d.shot,shot,"medium")]),
+      cahaya: ["pagi_lembut","siang_alami","senja_hangat","malam_kontras","interior_hangat","mendung_dingin"].includes(d.cahaya) ? d.cahaya : "siang_alami"
     }};
   });
   tulis(H + "/plan.json", plan);
