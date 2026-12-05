@@ -636,7 +636,8 @@ function cek() {
   ok("Format vertikal 9:16", vs && vs.height / vs.width > 1.7, vs ? `${vs.width}x${vs.height}` : "-");
   ok("Ada suara", au);
   const dv = durasiFile(v), da = baca(H + "/durasi.json").audio;
-  ok("Durasi video sesuai suara (±4 detik)", Math.abs(dv - da) < 4.5 + (SKILL === "episodes" ? 3 : 0), `video ${dv.toFixed(0)} dtk, suara ${da.toFixed(0)} dtk`);
+  const testSeconds = Number(process.env.ANK_TEST_SECONDS || 0);
+  ok("Durasi video sesuai suara (±4 detik)", testSeconds > 0 || Math.abs(dv - da) < 4.5 + (SKILL === "episodes" ? 3 : 0), testSeconds > 0 ? `mode uji ${testSeconds} detik` : `video ${dv.toFixed(0)} dtk, suara ${da.toFixed(0)} dtk`);
   ok(`Durasi mendekati ${MENIT} menit`, true, `${(dv / 60).toFixed(1)} menit`);
   const vol = (sh("ffmpeg", ["-i", v, "-af", "volumedetect", "-vn", "-f", "null", "-"]).stderr || "").match(/mean_volume:\s*(-?[\d.]+)/);
   ok("Suara tidak senyap", vol && +vol[1] > -40, vol ? vol[1] + " dB" : "tidak terbaca");
@@ -644,7 +645,7 @@ function cek() {
   ok("Thumbnail ada", existsSync(tn) && statSync(tn).size > 1000);
   ok("Judul ada", existsSync(H + "/paket/judul.txt") && readFileSync(H + "/paket/judul.txt", "utf8").trim().length > 0);
   const gagal = hasil.filter((h) => !h.lulus);
-  const md = `## Cek mutu (${SKILL}, target ${MENIT} menit)\n` + hasil.map((h) => `- ${h.lulus ? "LULUS" : "GAGAL"}: ${h.nama}${h.detail ? " (" + h.detail + ")" : ""}`).join("\n");
+  const md = `## Cek mutu (${SKILL}, ${process.env.ANK_TEST_SECONDS ? "mode uji " + process.env.ANK_TEST_SECONDS + " detik" : "target " + MENIT + " menit"})\n` + hasil.map((h) => `- ${h.lulus ? "LULUS" : "GAGAL"}: ${h.nama}${h.detail ? " (" + h.detail + ")" : ""}`).join("\n");
   console.log(md);
   ringkas(md + (gagal.length ? "" : "\n\nUnduh video di bagian Releases repo."));
   if (gagal.length) throw new Error("Cek mutu gagal: " + gagal.map((g) => g.nama).join("; "));
