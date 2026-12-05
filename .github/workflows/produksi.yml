@@ -16,6 +16,11 @@ on:
         type: choice
         options: ["stickman"]
         default: "stickman"
+      uji_10_detik:
+        description: Batasi render menjadi 10 detik untuk uji kecepatan dan visual
+        type: choice
+        options: ["ya", "tidak"]
+        default: "ya"
       menit:
         description: Durasi video (menit, 1-10)
         required: false
@@ -36,6 +41,7 @@ jobs:
       GAMBAR: ${{ inputs.gambar }}
       SKILL: stickman
       MENIT: ${{ inputs.menit || '1' }}
+      ANK_TEST_SECONDS: ${{ inputs.uji_10_detik == 'ya' && '10' || '0' }}
       FONT_DIR: ${{ github.workspace }}/mesin/fonts
       GH_TOKEN: ${{ github.token }}
     steps:
