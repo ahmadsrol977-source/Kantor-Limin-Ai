@@ -167,7 +167,7 @@ def animate_rig(rig, start, end, x, slot, pose, move):
     root.scale=(.001,.001,.001); root.keyframe_insert(data_path="scale", frame=end+1)
     duration=max(1,end-start)
     walking = pose in ("jalan","walk","walking","lari","run","running") or move in ("walk","run","walking","running")
-    for f in range(start, end+1, 6):
+    for f in range(start, end+1, 3):
         p=(f-start)/duration
         ph=p*math.pi*8
         a,b,c,d=pose_values("lari" if move in ("run","running") else ("jalan" if move in ("walk","walking") else pose), ph)
