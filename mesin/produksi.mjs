@@ -654,7 +654,7 @@ async function gambar() {
         "Gerak: walk, run, talk, turn, point, sit, react, look, gesture. Properti hanya pilih dari: meja, kursi, pohon, lampu, jendela, pintu, bangku, " +
         "mobil, gedung, rak_buku, pot, lampu_jalan, papan_tulis, cangkir, tas. " +
         "Variasikan lokasi, shot, gerak, dan kamera sesuai makna kalimat; jangan mengulang komposisi berturut-turut. " +
-        "Balas JSON tepat berbentuk {\\"adegan\\":[{\\"i\\":0,\\"lokasi\\":\\"jalan_kota\\",\\"waktu\\":\\"sore\\",\\"cuaca\\":\\"cerah\\",\\"shot\\":\\"wide\\",\\"kamera\\":\\"push\\",\\"gerak\\":\\"walk\\",\\"properti\\":[\\"gedung\\",\\"lampu_jalan\\"]}]} " +
+        "Balas JSON tepat berbentuk " + JSON.stringify({ adegan: [{ i: 0, lokasi: "jalan_kota", waktu: "sore", cuaca: "cerah", shot: "wide", kamera: "push", gerak: "walk", properti: ["gedung", "lampu_jalan"] }] }) + " " +
         "Data adegan:\\n" + JSON.stringify(ringkasAdegan)
       );
       desain = Array.isArray(hasil.adegan) ? hasil.adegan : [];
