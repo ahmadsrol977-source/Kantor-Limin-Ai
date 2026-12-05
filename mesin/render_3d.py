@@ -284,13 +284,12 @@ def main():
     # Clear default scene.
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     scene=bpy.context.scene
-    scene.render.engine="CYCLES"
-    scene.cycles.device="CPU"; scene.cycles.samples=6; scene.cycles.use_denoising=True
-    scene.cycles.max_bounces=3; scene.cycles.diffuse_bounces=1
-    scene.cycles.glossy_bounces=1; scene.cycles.transmission_bounces=0
-    if hasattr(scene.cycles,"caustics_reflective"): scene.cycles.caustics_reflective=False
-    if hasattr(scene.cycles,"caustics_refractive"): scene.cycles.caustics_refractive=False
-    scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=100
+    # Eevee keeps the scene fully 3D while avoiding the multi-second-per-frame
+    # Cycles CPU cost on GitHub-hosted runners.
+    scene.render.engine="BLENDER_EEVEE_NEXT"
+    if hasattr(scene, "eevee"):
+        scene.eevee.taa_render_samples=16
+    scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
     scene.render.fps=FPS
     # Render to PNG frames: some Blender builds (including certain 5.x CI builds)
     # are compiled without the FFmpeg image-output enum. Encode the frames with
