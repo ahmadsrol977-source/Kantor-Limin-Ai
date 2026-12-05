@@ -1220,7 +1220,31 @@ def stick_scene(plan, si, t, sub=True):
     add_glow(frame, t, light)
     if s.get("puncak"):
         frame.alpha_composite(rays(1500, t, (255, 230, 140) if not light else (200, 150, 20)), (LW // 2 - 750, int(LH * 0.40) - 750))
-    SC[infer_tipe(s)](frame, s, u, t, light, sd)
+    # Mode STICKMAN: karakter menjadi pusat setiap adegan.
+    # Hindari video berubah menjadi rangkaian ikon/kartu statis saat AI memilih tipe lain.
+    actor_scene = dict(s)
+    visual_action = str(visual.get("gerak") or visual.get("aksi") or visual.get("action") or "").lower()
+    action_pose = {
+        "walk": "jalan", "walking": "jalan", "run": "lari", "running": "lari",
+        "talk": "jelaskan", "speak": "jelaskan", "point": "tunjuk",
+        "react": "kaget", "surprised": "kaget", "look": "pikir",
+        "think": "pikir", "gesture": "jelaskan", "jump": "lompat"
+    }.get(visual_action)
+    actors = actor_scene.get("tokoh") or []
+    if not actors:
+        # Variasi pose lokal saat arahan aksi AI tidak tersedia.
+        pose_cycle = ("jalan", "jelaskan", "pikir", "tunjuk", "jalan", "senang", "lari", "kaget")
+        actors = [{"pose": action_pose or pose_cycle[si % len(pose_cycle)],
+                   "warna": "putih", "aksesori": ["rambut"]}]
+    elif action_pose:
+        actors = [dict(actors[0], pose=action_pose)] + actors[1:]
+    actor_scene["tokoh"] = actors[:3]
+    actor_scene.pop("ikon", None)
+    actor_scene.pop("ikon2", None)
+    actor_scene.pop("kartu", None)
+    actor_scene.pop("angka", None)
+    actor_scene.pop("kata", None)
+    sc_tokoh(frame, actor_scene, u, t, light, sd)
     fx_layer(frame, s.get("efek"), u, t, light, sd)
     prog = ease(min(1.0, u / sd))
     # Blocking kamera mengikuti arahan Visual Director, dengan gerak halus.
