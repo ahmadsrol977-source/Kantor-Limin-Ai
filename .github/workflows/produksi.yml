@@ -43,14 +43,15 @@ jobs:
       - name: Periksa sintaks kode
         run: |
           node --check mesin/produksi.mjs
-          python3 -m py_compile mesin/render_skill.py
+          python3 -m py_compile mesin/render_skill.py mesin/render_3d.py
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Siapkan FFmpeg, Python dan font
         run: |
           sudo apt-get update -y > /dev/null
-          sudo apt-get install -y ffmpeg python3-numpy python3-pil fonts-dejavu-core espeak-ng > /dev/null
+          sudo apt-get install -y blender ffmpeg python3-numpy python3-pil fonts-dejavu-core espeak-ng > /dev/null
+          blender --version | head -n 1
           mkdir -p mesin/fonts
           G=https://github.com/google/fonts/raw/main/ofl
           curl -fsSL "$G/poppins/Poppins-Bold.ttf" -o mesin/fonts/Poppins-Bold.ttf || echo "Poppins gagal diunduh, memakai font cadangan"
